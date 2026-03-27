@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack | Trees Preserved</title>
+    <style>
+        /* ===== DESIGN SYSTEM ===== */
+        :root {
+            --tree-green: #2ecc71;
+            --tree-glow: rgba(46, 204, 113, 0.4);
+            --forest-dark: #1b4d3e;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-dim: rgba(255, 255, 255, 0.7);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b192c;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== BACKGROUND EFFECTS ===== */
+        .bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, rgba(0, 230, 168, 0.12) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: pulse-glow 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- NAVIGATION LINK ---------- */
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            color: #0b192c;
+            background: #2ecc71;
+            border-color: #2ecc71;
+            box-shadow: 0 0 25px rgba(46, 204, 113, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { 
+            font-size: 3.2rem; 
+            margin-bottom: 8px; 
+            letter-spacing: -1px; 
+            text-shadow: 0 4px 20px rgba(46, 204, 113, 0.4);
+            background: linear-gradient(to right, #ffffff, #a8e6cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p { color: rgba(255, 255, 255, 0.85); font-size: 1.15rem; max-width: 600px; margin: 0 auto; }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .glass-card:hover::before {
+            left: 150%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(46, 204, 113, 0.15);
+        }
+
+        .glass-card h3 {
+            margin-top: 0;
+            color: var(--tree-green);
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== TREE COUNTER ===== */
+        .impact-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .total-wrapper {
+            text-align: center;
+        }
+
+        .counter {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--tree-green);
+            text-shadow: 0 0 25px var(--tree-glow);
+            margin: 10px 0;
+            line-height: 1;
+            animation: text-pulse 3s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% { text-shadow: 0 0 25px var(--tree-glow); }
+            100% { text-shadow: 0 0 45px rgba(46, 204, 113, 0.8); }
+        }
+        
+        .milestone-text {
+            font-size: 1.4rem;
+            color: white;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        /* ===== LEVEL BADGES ===== */
+        .level-wrapper {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .level-badge {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        /* ===== PROGRESS SYSTEM ===== */
+        .progress-box { margin-top: 25px; }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .progress-track {
+            background: rgba(255,255,255,0.1);
+            height: 12px;
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60, #2ecc71);
+            background-size: 200% 100%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px var(--tree-glow);
+            border-radius: 12px;
+            animation: gradient-move 3s linear infinite;
+        }
+
+        @keyframes gradient-move {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        /* ===== GRID LAYOUTS ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item span { display: block; font-size: 1.6rem; font-weight: 700; color: var(--tree-green); }
+        .stat-item small { color: rgba(255, 255, 255, 0.8); font-weight: 500; font-size: 0.85rem; }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, rgba(46, 204, 113, 0.2), rgba(46, 204, 113, 0.1));
+            box-shadow: 0 0 15px var(--tree-glow);
+            color: #2ecc71;
+        }
+        
+        .btn:active { transform: translateY(0); }
+
+        /* ===== FILTER TABS ===== */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .tab.active { 
+            background: var(--tree-green); 
+            color: var(--forest-dark);
+            box-shadow: 0 0 15px var(--tree-glow);
+            font-weight: bold;
+        }
+
+        /* ===== INSIGHTS ===== */
+        .insight-card {
+            text-align: center;
+            font-style: italic;
+            color: #a8e6cf;
+            font-size: 1.1rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.9;
+        }
+        
+        .hidden-forest {
+            margin-top: 40px;
+        }
+
+        .hidden-forest-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden-forest-item .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-glow"></div>
+<div class="bg-glow-2"></div>
+
+<div class="container">
+    <div style="margin-bottom: 25px; display:flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <a href="recycling_tips.html" class="nav-link">🏠 Home</a>
+        <a href="dashboard.html" class="nav-link" style="border-color: var(--accent-blue); color: var(--accent-blue);">🚀 Smart Dashboard</a>
+        <a href="trees_saved.html" class="nav-link" style="background: var(--accent-green); color: #0b192c;">🌳 Trees Saved</a>
+        <a href="carbon_calculator.html" class="nav-link">🌍 Carbon Dashboard</a>
+        <a href="water_saved.html" class="nav-link">💧 Water Analytics</a>
+        <a href="carbon_reduction_guide.html" class="nav-link">📉 Reduction Guide</a>
+        <a href="tree_conservation.html" class="nav-link">🌲 Tree Guide</a>
+    </div>
+
+    <div class="header">
+        <h1>🌳 Trees Saved Analytics</h1>
+        <p>Your recycling choices protect forest ecosystems and biodiversity. Log your habits below.</p>
+    </div>
+
+    <div class="filter-tabs">
+        <div class="tab active" onclick="treeApp.setFilter('today', this)">Today</div>
+        <div class="tab" onclick="treeApp.setFilter('week', this)">This Week</div>
+        <div class="tab" onclick="treeApp.setFilter('month', this)">This Month</div>
+        <div class="tab" onclick="treeApp.setFilter('total', this)">All Time</div>
+    </div>
+
+    <!-- MAIN IMPACT DASHBOARD -->
+    <div class="glass-card">
+        <div class="impact-display">
+            <!-- Counter -->
+            <div class="total-wrapper">
+                <p style="margin: 0; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;">Trees Defended</p>
+                <span class="main-number" id="treeCount">0.00</span>
+                <div class="milestone-text" id="milestoneLabel">≈ 0 Trees Saved</div>
+            </div>
+            
+            <!-- Gamification Level -->
+            <div class="level-wrapper">
+                <p style="margin: 0 0 10px 0; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;">Arborist Rank</p>
+                <div class="level-badge" id="levelBadge">🌱 Acorn</div>
+                <p style="font-size: 0.9rem; opacity: 0.9; margin: 0;" id="xpNextLevel">Plant 1 tree to level up!</p>
+            </div>
+        </div>
+
+        <div class="progress-box">
+            <div class="progress-label">
+                <span id="progressPercent">0% towards next full tree</span>
+                <span>Next Milestone: <span id="nextGoal">1</span> 🌳</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="treeProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRID SECTIONS -->
+    <div class="grid">
+        
+        <!-- Breakdown -->
+        <div class="glass-card" style="margin:0">
+            <h3>📊 Paper Breakdown (Trees)</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <small>Cardboard</small>
+                    <span id="cardTrees">0.00</span>
+                </div>
+                <div class="stat-item">
+                    <small>Office Paper</small>
+                    <span id="officeTrees">0.00</span>
+                </div>
+                <div class="stat-item">
+                    <small>Newspapers</small>
+                    <span id="newsTrees">0.00</span>
+                </div>
+                <div class="stat-item">
+                    <small>Magazines</small>
+                    <span id="magTrees">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulator -->
+        <div class="glass-card" style="margin:0; display: flex; flex-direction: column;">
+            <h3>♻️ Log Recycled Paper</h3>
+            <p style="margin-top: 0; opacity: 0.8;">Tap to log 1 kilogram (approx 2 lbs) of recycled paper products.</p>
+            <div class="grid-buttons" style="flex-grow: 1;">
+                <button class="btn" onclick="treeApp.addWaste('cardboard')">📦 Cardboard</button>
+                <button class="btn" onclick="treeApp.addWaste('office')">📄 Office Paper</button>
+                <button class="btn" onclick="treeApp.addWaste('newspaper')">📰 Newspaper</button>
+                <button class="btn" onclick="treeApp.addWaste('magazine')">📖 Magazines</button>
+            </div>
+            <button class="btn" onclick="treeApp.resetData()" style="margin-top: 20px; background: rgba(244, 67, 54, 0.1); color: #ff8a80; border-color: rgba(244, 67, 54, 0.3);">⚠️ Reset Analytics</button>
+        </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="glass-card insight-card" id="insightBox" style="margin-top: 20px;">
+        Start recycling paper to see your forest impact.
+    </div>
+
+    <!-- ADDITIONAL DATA -->
+    <div class="glass-card hidden-forest">
+        <h3>🌲 The Hidden Forest Cost</h3>
+        <p style="opacity: 0.8; margin-top: 0; margin-bottom: 20px;">Did you know how many trees are cut down for everyday paper products? Recycling paper saves these trees from being logged.</p>
+        
+        <div class="stats-grid">
+            <div class="hidden-forest-item">
+                <div class="emoji">🗞️</div>
+                <div style="font-weight: bold; color: var(--tree-green); font-size: 1.2rem;">75,000</div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">Trees cut down for Sunday edition newspapers.</div>
+            </div>
+            <div class="hidden-forest-item">
+                <div class="emoji">🧻</div>
+                <div style="font-weight: bold; color: var(--tree-green); font-size: 1.2rem;">27,000</div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">Trees flushed daily for toilet paper globally.</div>
+            </div>
+            <div class="hidden-forest-item">
+                <div class="emoji">📦</div>
+                <div style="font-weight: bold; color: var(--tree-green); font-size: 1.2rem;">3 Billion</div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">Trees logged yearly just for paper packaging.</div>
+            </div>
+            <div class="hidden-forest-item">
+                <div class="emoji">📚</div>
+                <div style="font-weight: bold; color: var(--tree-green); font-size: 1.2rem;">17 Trees</div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">Saved by recycling just 1 Ton of paper!</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const treeApp = {
+        // Logic: Trees per 1kg of material recycled.
+        // It takes roughly 24 trees to make 1 ton of office paper, 17 trees for 1 ton of newsprint
+        CONVERSION: {
+            office: 0.024,      // High quality virgin paper requires more trees
+            magazine: 0.015,    // Coated papers 
+            cardboard: 0.012,   // Often already contains recycled pulp
+            newspaper: 0.017    // Newsprint 
+        },
+
+        // Gamification Levels based on total trees
+        LEVELS: [
+            { name: "🌱 Acorn", minTrees: 0, color: "#8bc34a" },
+            { name: "🌿 Sapling", minTrees: 1, color: "#4caf50" },
+            { name: "🎋 Bamboo", minTrees: 5, color: "#00bcd4" },
+            { name: "🌲 Pine", minTrees: 10, color: "#2196f3" },
+            { name: "🌳 Oak", minTrees: 25, color: "#9c27b0" },
+            { name: "👑 Redwood", minTrees: 50, color: "#ff9800" },
+            { name: "🌍 Mother Tree", minTrees: 100, color: "#ffd700" }
+        ],
+
+        state: {
+            filter: 'today',
+            data: {
+                today: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                week: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                month: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                total: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 }
+            }
+        },
+
+        init() {
+            // Load local storage
+            const savedData = localStorage.getItem('trees_analytics_data');
+            if(savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    this.state.data = { ...this.state.data, ...parsed };
+                } catch(e) {
+                    console.error("Local storage error:", e);
+                }
+            }
+            this.render();
+        },
+
+        addWaste(type) {
+            const val = this.CONVERSION[type];
+            ['today', 'week', 'month', 'total'].forEach(p => {
+                // Initialize if undefined from old saves
+                if (this.state.data[p][type] === undefined) this.state.data[p][type] = 0;
+                this.state.data[p][type] += val;
+            });
+
+            localStorage.setItem('trees_analytics_data', JSON.stringify(this.state.data));
+
+            // Visual feedback on button
+            const btn = event.currentTarget;
+            btn.style.transform = "scale(0.95)";
+            setTimeout(() => btn.style.transform = "scale(1)", 150);
+
+            this.render();
+        },
+
+        resetData() {
+            if(confirm("Are you sure you want to reset all your tree analytics?")) {
+                this.state.data = {
+                    today: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                    week: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                    month: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 },
+                    total: { office: 0, magazine: 0, cardboard: 0, newspaper: 0 }
+                };
+                localStorage.setItem('trees_analytics_data', JSON.stringify(this.state.data));
+                this.render();
+            }
+        },
+
+        setFilter(period, el) {
+            this.state.filter = period;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            this.render();
+        },
+
+        calculateTotalTrees(periodData) {
+            return (periodData.office || 0) + (periodData.magazine || 0) + 
+                   (periodData.cardboard || 0) + (periodData.newspaper || 0);
+        },
+
+        render() {
+            const current = this.state.data[this.state.filter];
+            const totalTrees = this.calculateTotalTrees(current);
+            const grandTotalTrees = this.calculateTotalTrees(this.state.data.total);
+            
+            // 1. Update Counter
+            this.animateValue('treeCount', totalTrees);
+            
+            // 2. Update Milestone Text
+            document.getElementById('milestoneLabel').innerText = 
+                `≈ ${Math.round(totalTrees)} ${Math.round(totalTrees) === 1 ? 'Tree' : 'Trees'} Preserved`;
+
+            // 3. Contribution breakdown
+            document.getElementById('cardTrees').innerText = (current.cardboard || 0).toFixed(2);
+            document.getElementById('officeTrees').innerText = (current.office || 0).toFixed(2);
+            document.getElementById('newsTrees').innerText = (current.newspaper || 0).toFixed(2);
+            document.getElementById('magTrees').innerText = (current.magazine || 0).toFixed(2);
+
+            // 4. Progress Bar Logic
+            const nextMilestone = Math.ceil(totalTrees) || 1;
+            const progressToNext = (totalTrees % 1) * 100;
+            const displayPercent = totalTrees > 0 && totalTrees % 1 === 0 ? 100 : progressToNext;
+
+            document.getElementById('treeProgress').style.width = `${displayPercent}%`;
+            document.getElementById('progressPercent').innerText = `${Math.floor(displayPercent)}% towards next full tree`;
+            document.getElementById('nextGoal').innerText = totalTrees >= 1 ? Math.floor(totalTrees + 1) : 1;
+
+            this.updateGamification(grandTotalTrees);
+            this.generateInsight(totalTrees);
+        },
+
+        updateGamification(totalTrees) {
+            let currentLevel = this.LEVELS[0];
+            let nextLevel = this.LEVELS[1];
+            
+            for (let i = 0; i < this.LEVELS.length; i++) {
+                if (totalTrees >= this.LEVELS[i].minTrees) {
+                    currentLevel = this.LEVELS[i];
+                    nextLevel = this.LEVELS[i + 1] || this.LEVELS[i];
+                } else {
+                    break;
+                }
+            }
+
+            const badgeEl = document.getElementById("levelBadge");
+            badgeEl.innerText = currentLevel.name;
+            badgeEl.style.color = currentLevel.color;
+            badgeEl.style.textShadow = `0 0 15px ${currentLevel.color}80`;
+            
+            if (currentLevel === nextLevel) {
+                document.getElementById("xpNextLevel").innerText = "Maximum forestry rank achieved!";
+            } else {
+                const treesNeeded = nextLevel.minTrees - totalTrees;
+                document.getElementById("xpNextLevel").innerText = `Plant ${Math.ceil(treesNeeded)} more trees to reach ${nextLevel.name}!`;
+            }
+        },
+
+        generateInsight(total) {
+            let msg = "Start logging paper to see your forest impact.";
+            if (total > 0) {
+                const oxygenPeople = Math.floor(total * 2);
+                const birdHabitat = Math.floor(total * 3);
+                
+                const insights = [
+                    `Your recycling supports oxygen for approx ${oxygenPeople} people daily.`,
+                    `You've preserved nesting space for roughly ${birdHabitat} forest birds.`,
+                    `That's equivalent to reducing ${Math.floor(total * 21)}kg of CO2 emissions.`,
+                    `You are preventing soil erosion in ${Math.floor(total * 5)} sq. meters of land.`,
+                    `Saving ${Math.floor(total)} trees absorbs ${Math.floor(total * 48)} lbs of carbon per year.`
+                ];
+                msg = insights[Math.floor(Math.random() * insights.length)];
+            }
+            document.getElementById('insightBox').innerText = "💡 " + msg;
+        },
+
+        // Animation state
+        animationInterval: null,
+
+        animateValue(id, target) {
+            const el = document.getElementById(id);
+            let current = parseFloat(el.innerText);
+            
+            if (current === target) return;
+            if (this.animationInterval) clearInterval(this.animationInterval);
+
+            const diff = target - current;
+            const step = diff / 15; // 15 frames
+            
+            this.animationInterval = setInterval(() => {
+                current += step;
+                if ((step > 0 && current >= target) || (step < 0 && current <= target)) {
+                    el.innerText = target.toFixed(2);
+                    clearInterval(this.animationInterval);
+                } else {
+                    el.innerText = current.toFixed(2);
+                }
+            }, 30);
+        }
+    };
+
+    // Boot
+        window.onload = function() {
+            syncBackend();
+            initParticles();
+            setInterval(syncBackend, 5000);
+        };
+
+    // ===== PARTICLE SYSTEM =====
+    function initParticles() {
+        const canvas = document.getElementById('bg-canvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let w, h;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        window.onresize = resize;
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > w) this.x = 0;
+                if (this.x < 0) this.x = w;
+                if (this.y > h) this.y = 0;
+                if (this.y < 0) this.y = h;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(46, 204, 113, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) {
+            particles.push(new Particle());
+        }
+
+        const API_BASE = (window.API_BASE_URL || "http://localhost:5000") + "/api";
+
+        async function addEntry(type, count) {
+            try {
+                await fetch(`${API_BASE}/recycle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type })
+                });
+                await syncBackend();
+            } catch (err) {
+                console.warn("Offline mode.");
+                let current = parseInt(localStorage.getItem(type) || 0);
+                localStorage.setItem(type, (current + count).toString());
+                treeApp.render(); // Assuming updateTreesStats is treeApp.render
+            }
+        }
+
+        async function syncBackend() {
+            try {
+                const res = await fetch(`${API_BASE}/impact`);
+                const data = await res.json();
+                const total = data.total;
+                
+                // Update treeApp's state based on backend data
+                treeApp.state.data.total.office = (total.paper || 0) * treeApp.CONVERSION.office;
+                treeApp.state.data.total.cardboard = (total.cardboard || 0) * treeApp.CONVERSION.cardboard;
+                treeApp.state.data.total.magazine = (total.journals || 0) * treeApp.CONVERSION.magazine;
+                // Assuming 'newspaper' is also part of 'paper' or needs a separate field
+                // For now, let's assume 'paper' covers 'office' and 'newspaper'
+                treeApp.state.data.total.newspaper = (total.paper || 0) * treeApp.CONVERSION.newspaper; // This might need refinement based on actual backend data structure
+
+                // For simplicity, let's update 'today', 'week', 'month' to reflect 'total' if backend only provides total
+                // In a real app, backend would provide period-specific data
+                treeApp.state.data.today = { ...treeApp.state.data.total };
+                treeApp.state.data.week = { ...treeApp.state.data.total };
+                treeApp.state.data.month = { ...treeApp.state.data.total };
+
+                treeApp.render(); // Assuming updateTreesStats is treeApp.render
+            } catch (err) {
+                console.warn("Using cache.");
+                treeApp.render(); // Assuming updateTreesStats is treeApp.render
+            }
+        }
+            
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            for(let i=0; i<particles.length; i++) {
+                for(let j=i+1; j<particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 100) {
+                        ctx.strokeStyle = `rgba(46, 204, 113, ${0.1 * (1 - dist/100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+</script>
+
+</body>
+</html>

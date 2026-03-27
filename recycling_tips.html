@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ===== META ===== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recycling Tips</title>
+
+    <!-- ===== STYLES ===== -->
+    <style>
+        /* ===== GLOBAL ===== */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b192c;
+            color: white;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== BACKGROUND EFFECTS ===== */
+        .bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(0, 230, 168, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: pulse-glow 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                transform: scale(1) translate(0, 0);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(1.2) translate(5%, 5%);
+                opacity: 1;
+            }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            padding: 40px 20px;
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        /* ===== TITLE ===== */
+        .title {
+            text-align: center;
+        }
+
+        .title h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0, 230, 168, 0.4);
+            background: linear-gradient(to right, #ffffff, #a8e6cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: text-pulse 3s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% {
+                text-shadow: 0 4px 20px rgba(0, 230, 168, 0.4);
+            }
+
+            100% {
+                text-shadow: 0 4px 40px rgba(0, 230, 168, 0.8);
+            }
+        }
+
+        .title p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        /* ===== NAVIGATION LINK ===== */
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            color: #0b192c;
+            background: #00e6a8;
+            border-color: #00e6a8;
+            box-shadow: 0 0 25px rgba(0, 230, 168, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ===== AI SEARCH ===== */
+        .ai-search-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto 40px;
+            max-width: 700px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .ai-search-container input {
+            width: 100%;
+            padding: 16px 20px 16px 45px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.95);
+            outline: none;
+            color: #333;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .ai-search-container input:focus {
+            box-shadow: 0 4px 25px rgba(0, 230, 168, 0.5);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .ai-search-container button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #00e6a8, #00b386);
+            color: black;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 230, 168, 0.4);
+            white-space: nowrap;
+        }
+
+        .ai-search-container button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 230, 168, 0.6);
+        }
+
+
+        /* ===== AI RESULT CARD ===== */
+        .ai-result-section {
+            display: none;
+            margin-bottom: 50px;
+        }
+
+        .ai-card {
+            margin: 0 auto;
+            max-width: 600px;
+            border: 2px solid #00e6a8;
+            box-shadow: 0 0 30px rgba(0, 230, 168, 0.3) !important;
+        }
+
+        /* ===== FILTER BUTTONS ===== */
+        .filters {
+            text-align: center;
+            margin: 25px 0 35px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .filters button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .filters button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .filters button.active {
+            background: #00e6a8;
+            color: black;
+            box-shadow: 0 0 15px rgba(0, 230, 168, 0.5);
+        }
+
+        /* ===== GRID ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            perspective: 1000px;
+        }
+
+        /* ===== FLIPPING CARD ===== */
+        .card {
+            background: transparent;
+            height: 380px;
+            border-radius: 15px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: left;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+        }
+
+        .card:hover .card-inner {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 230, 168, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg) translateY(-5px);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            border-radius: 15px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, rgba(0, 230, 168, 0.1), rgba(0, 230, 168, 0.03));
+            border: 1px solid rgba(0, 230, 168, 0.3);
+            border-top: 1px solid rgba(0, 230, 168, 0.5);
+            border-left: 1px solid rgba(0, 230, 168, 0.5);
+            justify-content: flex-start;
+        }
+
+        .card-front h3 {
+            margin-top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .card-back h3 {
+            margin-top: 0;
+            text-align: center;
+            color: #00e6a8;
+            border-bottom: 1px solid rgba(0, 230, 168, 0.2);
+            padding-bottom: 10px;
+        }
+
+        /* ===== TAG ===== */
+        .tag {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: #00e6a8;
+            color: black;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        /* ===== ACTION BADGES ===== */
+        .action {
+            display: inline-block;
+            font-size: 10px;
+            margin-top: 5px;
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .curbside {
+            background: #4caf50;
+            color: white;
+        }
+
+        .dropoff {
+            background: #ff9800;
+            color: white;
+        }
+
+        .hazard {
+            background: #f44336;
+            color: white;
+        }
+
+        /* ===== CONTENT SECTIONS ===== */
+        .section {
+            margin-top: 5px;
+            font-size: 14px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .section ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .section li {
+            margin-bottom: 6px;
+        }
+
+        /* ===== FLIP HINT ===== */
+        .flip-hint {
+            text-align: center;
+            font-size: 12px;
+            color: #00e6a8;
+            margin-top: auto;
+            padding-top: 15px;
+            opacity: 0.8;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .flip-icon {
+            display: inline-block;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* ===== FACT BOX ===== */
+        .fact-box {
+            margin-top: 50px;
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .fact-box h3 {
+            color: #00e6a8;
+            margin-top: 0;
+        }
+
+        .fact-box p {
+            font-size: 1.1rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+        }
+
+        .fact-box button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #00e6a8, #00b386);
+            color: black;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 230, 168, 0.4);
+        }
+
+        .fact-box button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 230, 168, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+
+        <!-- ===== TITLE ===== -->
+        <div class="title">
+            <h1>🤖 AI Recycling Tips</h1>
+            <p>Type any material below and let the AI tell you exactly how to recycle it!</p>
+            <div style="margin-bottom: 30px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;">
+                <a href="recycling_tips.html" class="nav-link"
+                    style="background: var(--accent-green); color: #0b192c;">🏠 Home</a>
+                <a href="dashboard.html" class="nav-link"
+                    style="border-color: var(--accent-blue); color: var(--accent-blue);">🚀 Smart Dashboard</a>
+                <a href="carbon_calculator.html" class="nav-link">🌍 Carbon Dashboard</a>
+                <a href="water_saved.html" class="nav-link">💧 Water Analytics</a>
+                <a href="trees_saved.html" class="nav-link">🌳 Trees Saved</a>
+                <a href="carbon_reduction_guide.html" class="nav-link">📉 Reduction Guide</a>
+                <a href="water_conservation.html" class="nav-link">📖 Water Guide</a>
+            </div>
+        </div>
+
+        <!-- ===== AI SEARCH ===== -->
+        <div class="ai-search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="ai-search-input" placeholder="E.g., coffee cups, old batteries, pizza box..."
+                    autocomplete="off" onkeypress="handleEnter(event)">
+            </div>
+            <button onclick="askAI()">Ask AI ✨</button>
+        </div>
+
+        <!-- ===== AI RESULT SECTION ===== -->
+        <div class="ai-result-section" id="ai-result-section">
+            <div class="card ai-card" id="ai-card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front" id="ai-front-text">
+                        <!-- AI Result Front Dynamic Content -->
+                    </div>
+                    <div class="card-back" id="ai-back-text">
+                        <!-- AI Result Back Dynamic Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FILTER BUTTONS ===== -->
+        <div class="filters">
+            <button class="active" onclick="filterTips('all', this)">All Cards</button>
+            <button onclick="filterTips('plastic', this)">Plastic</button>
+            <button onclick="filterTips('contaminants', this)">Contaminants</button>
+            <button onclick="filterTips('ewaste', this)">E-Waste</button>
+            <button onclick="filterTips('paper', this)">Paper</button>
+            <button onclick="filterTips('glass', this)">Glass</button>
+            <button onclick="filterTips('metal', this)">Metal</button>
+            <button onclick="filterTips('organic', this)">Organic</button>
+            <button onclick="filterTips('batteries', this)">Batteries</button>
+            <button onclick="filterTips('textiles', this)">Textiles</button>
+        </div>
+
+        <!-- ===== GRID ===== -->
+        <div class="grid">
+
+            <!-- ===== PLASTIC ===== -->
+            <div class="card plastic" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🧴 Plastic <span class="tag">RIC Codes</span></h3>
+                        <div class="section">
+                            <b>♻ Resin Identification:</b>
+                            <ul>
+                                <li>1 (PETE) → Bottles <span class="action curbside">Curbside</span></li>
+                                <li>2 (HDPE) → Containers <span class="action curbside">Curbside</span></li>
+                                <li>3 (PVC) → Pipes <span class="action dropoff">Drop-off</span></li>
+                                <li>6 (PS) → Thermocol <span class="action dropoff">Rare</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🧴 Plastic Details</h3>
+                        <div class="section">
+                            <b>⚠ Mistakes:</b>
+                            <ul>
+                                <li>Unwashed containers</li>
+                                <li>Mixing plastic types</li>
+                            </ul>
+                            <b>✔ Preparation:</b>
+                            <ul>
+                                <li>Rinse thoroughly & remove caps</li>
+                                <li>Flatten bottles</li>
+                            </ul>
+                            <b>💡 Pro Tip:</b>
+                            <ul>
+                                <li>Avoid multilayer packaging completely.</li>
+                                <li>Prefer reusable alternatives.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CONTAMINANTS ===== -->
+            <div class="card contaminants" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🚫 Contaminants <span class="tag">Dirty Dozen</span></h3>
+                        <div class="section">
+                            <b>Common Non-Recyclables:</b>
+                            <ul>
+                                <li>Greasy pizza boxes</li>
+                                <li>Paper coffee cups (plastic lined)</li>
+                                <li>Garden hoses (tanglers)</li>
+                                <li>Chip packets (mixed materials)</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🚫 Contaminants Details</h3>
+                        <div class="section">
+                            <b>⚠ Impact:</b>
+                            <p style="margin:5px 0 10px;">Contamination causes recycling centers to reject entire
+                                batches, sending them to landfills.</p>
+                            <b>❌ Worst Offenders:</b>
+                            <ul>
+                                <li>Styrofoam packaging</li>
+                                <li>Plastic cutlery & straws</li>
+                                <li>Sanitary waste</li>
+                                <li>Broken glass or ceramics</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== E-WASTE ===== -->
+            <div class="card ewaste" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>💻 E-Waste <span class="tag">Hazardous</span></h3>
+                        <div class="section">
+                            <b>Includes:</b>
+                            <ul>
+                                <li>Phones/Laptops <span class="action hazard">Hazardous</span></li>
+                                <li>Cables/Chargers <span class="action dropoff">Drop-off</span></li>
+                                <li>Circuit boards <span class="action hazard">Special</span></li>
+                                <li>Monitors/TVs <span class="action hazard">Hazardous</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>💻 E-Waste Details</h3>
+                        <div class="section">
+                            <b>⚠ Severe Risk:</b>
+                            <p style="margin:5px 0 10px;">Electronics contain toxic metals like lead, mercury, and
+                                cadmium.</p>
+                            <b>✔ Best Practices:</b>
+                            <ul>
+                                <li>Take to specialized e-waste drop-offs</li>
+                                <li>Never throw them in normal bins</li>
+                                <li>Never burn electronics</li>
+                                <li>Wipe personal data before recycling</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PAPER ===== -->
+            <div class="card paper" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>📄 Paper <span class="tag">Recyclable</span></h3>
+                        <div class="section">
+                            <b>✔ Accepted:</b>
+                            <ul>
+                                <li>Newspapers <span class="action curbside">Curbside</span></li>
+                                <li>Clean Cardboard <span class="action curbside">Curbside</span></li>
+                                <li>Office Paper <span class="action curbside">Curbside</span></li>
+                                <li>Junk Mail <span class="action curbside">Curbside</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>📄 Paper Details</h3>
+                        <div class="section">
+                            <b>❌ Not Accepted:</b>
+                            <ul>
+                                <li>Wet or moldy paper</li>
+                                <li>Oily or food-stained packaging</li>
+                                <li>Wax-coated paper</li>
+                                <li>Shredded paper (often clogs machines)</li>
+                            </ul>
+                            <b>💡 Pro Tip:</b>
+                            <ul>
+                                <li>Reuse boxes before recycling.</li>
+                                <li>Switch entirely to digital billing.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== GLASS ===== -->
+            <div class="card glass" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🍾 Glass <span class="tag">Infinite</span></h3>
+                        <div class="section">
+                            <b>✔ Accepted:</b>
+                            <ul>
+                                <li>Clear/colored bottles <span class="action curbside">Curbside</span></li>
+                                <li>Food jars (rinsed) <span class="action curbside">Curbside</span></li>
+                                <li>Beverage containers <span class="action curbside">Curbside</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🍾 Glass Details</h3>
+                        <div class="section">
+                            <b>❌ Not Accepted:</b>
+                            <ul>
+                                <li>Broken glass <span class="action hazard">Hazardous</span></li>
+                                <li>Mirrors & Window panes</li>
+                                <li>Pyrex & Ceramics</li>
+                                <li>Lightbulbs (requires special drop-off)</li>
+                            </ul>
+                            <b>💡 Pro Tip:</b>
+                            <ul>
+                                <li>Remove metal/plastic caps before binning.</li>
+                                <li>Glass never degrades during recycling.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== METAL ===== -->
+            <div class="card metal" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🥫 Metal <span class="tag">Valuable</span></h3>
+                        <div class="section">
+                            <b>✔ Accepted:</b>
+                            <ul>
+                                <li>Aluminum cans <span class="action curbside">Curbside</span></li>
+                                <li>Steel & tin cans <span class="action curbside">Curbside</span></li>
+                                <li>Clean aluminum foil <span class="action curbside">Curbside</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🥫 Metal Details</h3>
+                        <div class="section">
+                            <b>❌ Not Accepted:</b>
+                            <ul>
+                                <li>Aerosol cans <span class="action hazard">Drop-off</span></li>
+                                <li>Paint cans containing liquid</li>
+                                <li>Rusty or greasy metal parts</li>
+                                <li>Pots and pans (donate instead)</li>
+                            </ul>
+                            <b>💡 Pro Tip:</b>
+                            <ul>
+                                <li>Crush cans to save space in the truck.</li>
+                                <li>Rinse out food residue.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ORGANIC ===== -->
+            <div class="card organic" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🍎 Organic <span class="tag">Compost</span></h3>
+                        <div class="section">
+                            <b>✔ Accepted:</b>
+                            <ul>
+                                <li>Fruit & vegetable scraps</li>
+                                <li>Coffee grounds & filters</li>
+                                <li>Eggshells & Teabags</li>
+                                <li>Yard clippings & leaves</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🍎 Organic Details</h3>
+                        <div class="section">
+                            <b>❌ Not Accepted:</b>
+                            <ul>
+                                <li>Meat, dairy, & bones (attracts pests)</li>
+                                <li>Treated or painted wood</li>
+                                <li>Pet waste or litter</li>
+                                <li>Diseased plant materials</li>
+                            </ul>
+                            <b>💡 Pro Tip:</b>
+                            <ul>
+                                <li>Start a backyard compost bin.</li>
+                                <li>Creates nutrient-rich organic soil.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BATTERIES ===== -->
+            <div class="card batteries" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>🔋 Batteries <span class="tag">Fire Risk</span></h3>
+                        <div class="section">
+                            <b>Types:</b>
+                            <ul>
+                                <li>Alkaline (AA) <span class="action dropoff">Drop-off</span></li>
+                                <li>Lithium-ion <span class="action hazard">Hazardous</span></li>
+                                <li>Car Batteries <span class="action hazard">Special</span></li>
+                                <li>Button cells <span class="action hazard">Hazardous</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>🔋 Battery Details</h3>
+                        <div class="section">
+                            <b>⚠ Extreme Danger:</b>
+                            <p style="margin:5px 0 10px;">Lithium batteries can explode or catch fire if crushed in
+                                garbage trucks or sorting machines.</p>
+                            <b>✔ Best Practices:</b>
+                            <ul>
+                                <li>Tape the terminals/ends before recycling.</li>
+                                <li>Take to specialized battery drop-offs.</li>
+                                <li>Never put in standard recycling.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TEXTILES ===== -->
+            <div class="card textiles" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <h3>👕 Textiles <span class="tag">Donate</span></h3>
+                        <div class="section">
+                            <b>✔ Accepted:</b>
+                            <ul>
+                                <li>Old clothes <span class="action dropoff">Drop-off</span></li>
+                                <li>Shoes in pairs <span class="action dropoff">Drop-off</span></li>
+                                <li>Towels & Bedding <span class="action dropoff">Drop-off</span></li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">Tap to flip <span class="flip-icon">→</span></div>
+                    </div>
+                    <div class="card-back">
+                        <h3>👕 Textile Details</h3>
+                        <div class="section">
+                            <b>⚠ Tangler Warning:</b>
+                            <p style="margin:5px 0 10px;">Clothes thrown in curbside bins wrap around machine gears,
+                                breaking sorting facilities.</p>
+                            <b>✔ Best Practices:</b>
+                            <ul>
+                                <li>Use dedicated clothing donation bins.</li>
+                                <li>Ensure items are washed and dry.</li>
+                                <li>Repurpose extremely damaged clothes as rags.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to
+                            flip back</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== FACT BOX ===== -->
+        <div class="fact-box">
+            <h3>💡 Environmental Insight</h3>
+            <p id="fact">Did you know? Recycling saves energy and protects our planet. Click below for more facts!</p>
+            <button onclick="newFact()">Discover Insight ✨</button>
+        </div>
+
+    </div>
+
+
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+
+        // ===== FILTER FUNCTION =====
+        function filterTips(category, btn) {
+            document.querySelectorAll(".filters button")
+                .forEach(b => b.classList.remove("active"));
+
+            btn.classList.add("active");
+
+            document.querySelectorAll(".grid .card").forEach(card => {
+                card.classList.remove("flipped");
+
+                if (category === "all" || card.classList.contains(category)) {
+                    card.style.display = "block";
+                    card.style.opacity = 0;
+                    setTimeout(() => card.style.opacity = 1, 50);
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        // ===== FLIP FUNCTION =====
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+        }
+
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                askAI();
+            }
+        }
+
+        // ===== AI FETCH FUNCTION =====
+        async function askAI() {
+            const query = document.getElementById('ai-search-input').value.trim();
+            if (!query) return;
+
+            // Hardcoded Gemini API Key
+            const apiKey = 'YOUR_GEMINI_API_KEY_HERE'; // Replace this with your actual API key
+
+
+            const aiSection = document.getElementById('ai-result-section');
+            const aiCard = document.getElementById('ai-card');
+            const aiFrontText = document.getElementById('ai-front-text');
+            const aiBackText = document.getElementById('ai-back-text');
+
+            // Show loading state
+            aiSection.style.display = 'block';
+            aiCard.classList.remove('flipped');
+            aiFrontText.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                    <h3 style="border: none; margin-bottom: 20px;">Thinking...</h3>
+                    <div class="flip-icon" style="font-size: 2rem;">⏳</div>
+                </div>`;
+            aiBackText.innerHTML = "";
+
+            try {
+                // Formatting payload with strict schema instructions for Gemini
+                const prompt = `You are an expert recycling assistant. The user wants to recycle: "${query}". Respond with a pure JSON object containing exact keys: "category" (e.g., Plastic, E-Waste, Organic, Metal, Paper, Hazardous), "action" (e.g., Curbside, Drop-off, Trash), and "advice" (2 brief sentences on exact preparation or hazards).`;
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }],
+                        generationConfig: {
+                            response_mime_type: "application/json"
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Request Failed: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const resultText = data.candidates[0].content.parts[0].text;
+                const resultObj = JSON.parse(resultText);
+
+                // Color code action tag
+                let actionClass = "curbside";
+                if (resultObj.action.toLowerCase().includes("drop")) actionClass = "dropoff";
+                if (resultObj.action.toLowerCase().includes("hazard") || resultObj.action.toLowerCase().includes("trash")) actionClass = "hazard";
+
+                // Render Front
+                aiFrontText.innerHTML = `
+                    <h3>✨ AI Verdict <span class="tag" style="background: rgba(255,255,255,0.2); color: white;">${resultObj.category}</span></h3>
+                    <div class="section" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                        <span style="font-size: 3rem; margin-bottom: 15px;">🔍</span>
+                        <h2 style="margin: 0;">${query}</h2>
+                        <span class="action ${actionClass}" style="font-size: 14px; padding: 6px 12px; margin-top: 15px;">${resultObj.action}</span>
+                    </div>
+                    <div class="flip-hint">Tap for advice <span class="flip-icon">→</span></div>
+                `;
+
+                // Render Back
+                aiBackText.innerHTML = `
+                    <h3>✨ AI Advice for ${query}</h3>
+                    <div class="section" style="display: flex; align-items: center;">
+                        <p style="font-size: 1.1rem; line-height: 1.6; text-align: center;">${resultObj.advice}</p>
+                    </div>
+                    <div class="flip-hint"><span class="flip-icon" style="transform: scaleX(-1);">→</span> Tap to close detail</div>
+                `;
+
+            } catch (err) {
+                console.error(err);
+                aiFrontText.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
+                        <h3 style="border: none; color: #f44336; margin-bottom: 10px;">❌ Connection Error</h3>
+                        <p style="font-size: 0.9rem;">Failed to reach AI. Please check your network or API key.</p>
+                    </div>`;
+            }
+        }
+
+        // ===== FACT GENERATOR =====
+        const facts = [
+            "Only plastics 1 & 2 are widely recyclable in curbside bins.",
+            "Contamination is the main reason recycling fails and goes to landfill.",
+            "Recycling one aluminum can saves enough energy to run a TV for 3 hours.",
+            "Glass can be recycled an infinite number of times without losing purity or quality.",
+            "Recycling paper saves 70% of the energy needed to make new paper from trees.",
+            "Plastic bottles can take up to 450 years to decompose in a landfill.",
+            "Over 60% of what we throw in our 'rubbish' bins could actually be recycled.",
+            "One recycled glass bottle saves enough energy to power a computer for 25 minutes.",
+            "Composting organic waste can reduce household trash by up to 30%.",
+            "Recycling a ton of cardboard saves about 46 gallons of oil."
+        ];
+
+        function newFact() {
+            const factEl = document.getElementById('fact');
+            const randomFact = facts[Math.floor(Math.random() * facts.length)];
+
+            // Fade out
+            factEl.style.opacity = 0;
+
+            setTimeout(() => {
+                factEl.innerText = randomFact;
+                factEl.style.opacity = 1;
+            }, 300);
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "Shuddhi - Smart Recycling",
+  "short_name": "Shuddhi",
+  "description": "Recycle smarter and earn rewards with Shuddhi.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#69f0ae",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/291/291244.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/291/291244.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ===== META ===== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bin | Carbon Footprint Dashboard</title>
+
+    <!-- ===== STYLES ===== -->
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent-green: #00ff88;
+            --accent-blue: #00d4ff;
+            --primary-glow: rgba(0, 255, 136, 0.4);
+            --text-main: #f0f0f0;
+            --bg-dark: #0b192c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== BACKGROUND GLOWS ===== */
+        .bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.12) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: pulse-glow 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav-header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 10px 18px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            color: #0b192c;
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ===== CONTAINER ===== */
+        .dashboard-container {
+            max-width: 1000px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0, 255, 136, 0.4);
+            background: linear-gradient(to right, #ffffff, #a8e6cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: text-pulse 3s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% { text-shadow: 0 4px 20px rgba(0, 255, 136, 0.4); }
+            100% { text-shadow: 0 4px 40px rgba(0, 255, 136, 0.8); }
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.15rem;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-green);
+            color: #0b192c;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* ===== GRID ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3), 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            left: 150%;
+        }
+
+        /* ===== COUNTER ===== */
+        .impact-value {
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            text-shadow: 0 0 30px var(--primary-glow);
+            margin: 5px 0;
+            line-height: 1;
+            animation: text-glow 4s infinite alternate;
+        }
+
+        @keyframes text-glow {
+            from { text-shadow: 0 0 30px var(--primary-glow); }
+            to { text-shadow: 0 0 50px rgba(0, 255, 136, 0.8); }
+        }
+
+        .net-impact-box {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .impact-item-box { text-align: center; }
+        .impact-item-box small { color: #888; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.7rem; }
+        .impact-item-box span { font-size: 1.2rem; font-weight: bold; }
+
+        .red { color: #ff5f5f; }
+        .green { color: var(--accent-green); }
+
+        /* ===== PROGRESS ===== */
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-blue), var(--accent-green));
+            background-size: 200% 100%;
+            height: 100%;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: gradient-move 3s linear infinite;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        @keyframes gradient-move {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        /* ===== BREAKDOWN ===== */
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+
+        .breakdown-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(0, 255, 136, 0.2);
+        }
+
+        /* ===== ACTION GRID ===== */
+        .action-grid {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 5px;
+        }
+
+        .btn-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-8px) scale(1.05);
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-green);
+            box-shadow: 0 15px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .btn-action span { font-size: 2rem; }
+        .btn-action b { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ===== INSIGHTS ===== */
+        .insights {
+            grid-column: span 2;
+            background: linear-gradient(90deg, rgba(0, 255, 136, 0.08), rgba(0, 212, 255, 0.08));
+            display: flex;
+            justify-content: space-around;
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .insight-item h4 { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .insight-val { font-size: 2rem; font-weight: 800; color: var(--accent-blue); text-shadow: 0 0 15px rgba(0, 212, 255, 0.4); }
+
+        @media (max-width: 850px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .action-grid { grid-template-columns: repeat(2, 1fr); grid-column: span 1; }
+            .insights { flex-direction: column; gap: 30px; grid-column: span 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="nav-header">
+        <a href="recycling_tips.html" class="nav-link">🏠 Home</a>
+        <a href="dashboard.html" class="nav-link" style="border-color: var(--accent-blue); color: var(--accent-blue);">🚀 Smart Dashboard</a>
+        <a href="carbon_calculator.html" class="nav-link" style="background: var(--accent-green); color: #0b192c;">🌍 Carbon Dashboard</a>
+        <a href="water_saved.html" class="nav-link">💧 Water Analytics</a>
+        <a href="trees_saved.html" class="nav-link">🌳 Trees Saved</a>
+        <a href="carbon_reduction_guide.html" class="nav-link">📉 Reduction Guide</a>
+        <a href="water_conservation.html" class="nav-link">📖 Water Guide</a>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>🌍 Carbon Footprint</h1>
+            <p>Your sustainable choices are healing the planet. Track your real-time impact below.</p>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="setFilter('today')">Today</button>
+            <button class="filter-btn" onclick="setFilter('week')">This Week</button>
+            <button class="filter-btn" onclick="setFilter('total')">Total</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="card main-impact" style="text-align: center;">
+                <small style="color: #888; text-transform: uppercase; letter-spacing: 2px;">Total Emissions Avoided</small>
+                <div id="carbon-value" class="impact-value">0.00</div>
+                <div style="color: var(--accent-green); font-weight: bold; font-size: 1.1rem; margin-bottom: 5px;">kg CO₂ saved</div>
+
+                <div class="net-impact-box">
+                    <div class="impact-item-box">
+                        <small>Without recycling</small>
+                        <span class="red" id="gross-impact">+0.00 kg</span>
+                    </div>
+                    <div class="impact-item-box">
+                        <small>Net Impact</small>
+                        <span class="green" id="net-impact">-0.00 kg</span>
+                    </div>
+                </div>
+
+                <div class="progress-container" style="width: 100%;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px;">
+                        <span style="color: #aaa;">Monthly Goal Progress</span>
+                        <span id="progress-pct" style="font-weight: bold; color: var(--accent-blue);">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #666;">Target: 10 kg CO₂ reduction this month</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 25px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
+                    <span>♻️</span> Category Impact
+                </h3>
+                <div id="breakdown-list">
+                    <div class="breakdown-item">
+                        <span style="display: flex; align-items: center; gap: 10px;">🥤 Plastic</span>
+                        <span id="val-plastic" class="green">0.00 kg</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span style="display: flex; align-items: center; gap: 10px;">📄 Paper</span>
+                        <span id="val-paper" class="green">0.00 kg</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span style="display: flex; align-items: center; gap: 10px;">🥫 Metal</span>
+                        <span id="val-metal" class="green">0.00 kg</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span style="display: flex; align-items: center; gap: 10px;">🍎 Organic</span>
+                        <span id="val-organic" class="green">0.00 kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn-action" onclick="recycle('plastic')"><span>🥤</span><b>Plastic</b></button>
+                <button class="btn-action" onclick="recycle('paper')"><span>📄</span><b>Paper</b></button>
+                <button class="btn-action" onclick="recycle('metal')"><span>🥫</span><b>Metal</b></button>
+                <button class="btn-action" onclick="recycle('organic')"><span>🍎</span><b>Organic</b></button>
+            </div>
+
+            <div class="insights card">
+                <div class="insight-item">
+                    <h4>Trees Equivalent</h4>
+                    <span class="insight-val" id="ins-trees">0.0</span>
+                </div>
+                <div class="insight-item">
+                    <h4>Km Not Driven</h4>
+                    <span class="insight-val" id="ins-km">0.0</span>
+                </div>
+                <div class="insight-item">
+                    <h4>kWh Saved</h4>
+                    <span class="insight-val" id="ins-energy">0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>
+        // Data Persistence
+        let dataStore = JSON.parse(localStorage.getItem('carbonData')) || {
+            today: { plastic: 0, paper: 0, metal: 0, organic: 0, count: 0 },
+            week: { plastic: 0, paper: 0, metal: 0, organic: 0, count: 0 },
+            total: { plastic: 0, paper: 0, metal: 0, organic: 0, count: 0 }
+        };
+
+        const CO2_VALUES = {
+            plastic: 0.15, // Upgraded impact values
+            paper: 0.08,
+            metal: 0.25,
+            organic: 0.05
+        };
+
+        let currentFilter = 'today';
+        const GOAL = 10; 
+
+        // Backend API Sync
+        const API_BASE = "http://localhost:3000/api";
+
+        async function recycle(type) {
+            try {
+                const res = await fetch(`${API_BASE}/recycle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type })
+                });
+                const result = await res.json();
+                dataStore = result.current;
+                updateUI();
+            } catch (err) {
+                console.warn("Backend offline, falling back to local simulation.");
+                // Fallback to local storage if server is down
+                ['today', 'week', 'total'].forEach(time => {
+                    dataStore[time][type]++;
+                    dataStore[time].count++;
+                });
+                localStorage.setItem('carbonData', JSON.stringify(dataStore));
+                updateUI();
+            }
+        }
+
+        async function fetchImpact() {
+            try {
+                const res = await fetch(`${API_BASE}/impact`);
+                dataStore = await res.json();
+                updateUI(true);
+            } catch (err) {
+                console.warn("Offline: Using localStorage.");
+                dataStore = JSON.parse(localStorage.getItem('carbonData')) || dataStore;
+                updateUI(true);
+            }
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase().includes(filter));
+            });
+            updateUI(true); // Direct update for filter change
+        }
+
+        function calculateCarbon(source) {
+            return (
+                (source.plastic * CO2_VALUES.plastic) +
+                (source.paper * CO2_VALUES.paper) +
+                (source.metal * CO2_VALUES.metal) +
+                (source.organic * CO2_VALUES.organic)
+            ).toFixed(2);
+        }
+
+        function animateCounter(id, targetValue, instant = false) {
+            const el = document.getElementById(id);
+            const startValue = parseFloat(el.innerText);
+            if(instant) {
+                el.innerText = targetValue.toFixed(2);
+                return;
+            }
+            const duration = 800;
+            let startTime = null;
+
+            function animation(currentTime) {
+                if (!startTime) startTime = currentTime;
+                const progress = Math.min((currentTime - startTime) / duration, 1);
+                const current = (progress * (targetValue - startValue) + startValue).toFixed(2);
+                el.innerText = current;
+                if (progress < 1) requestAnimationFrame(animation);
+            }
+            requestAnimationFrame(animation);
+        }
+
+        function generateInsights(savedKg) {
+            document.getElementById('ins-trees').innerText = (savedKg / 0.5).toFixed(1); 
+            document.getElementById('ins-km').innerText = (savedKg / 0.2).toFixed(1);
+            document.getElementById('ins-energy').innerText = (savedKg / 0.4).toFixed(1);
+        }
+
+        function updateUI(instant = false) {
+            const currentData = dataStore[currentFilter];
+            const savedKg = parseFloat(calculateCarbon(currentData));
+            const grossKg = (currentData.count * 0.12).toFixed(2); 
+
+            animateCounter('carbon-value', savedKg, instant);
+            document.getElementById('gross-impact').innerText = `+${grossKg} kg`;
+            document.getElementById('net-impact').innerText = `-${savedKg} kg`;
+
+            document.getElementById('val-plastic').innerText = `${(currentData.plastic * CO2_VALUES.plastic).toFixed(2)} kg`;
+            document.getElementById('val-paper').innerText = `${(currentData.paper * CO2_VALUES.paper).toFixed(2)} kg`;
+            document.getElementById('val-metal').innerText = `${(currentData.metal * CO2_VALUES.metal).toFixed(2)} kg`;
+            document.getElementById('val-organic').innerText = `${(currentData.organic * CO2_VALUES.organic).toFixed(2)} kg`;
+
+            const pct = Math.min((savedKg / GOAL) * 100, 100).toFixed(0);
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+
+            generateInsights(savedKg);
+        }
+
+        // ===== PARTICLE SYSTEM =====
+        function initParticles() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let w, h;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+
+            window.onresize = resize;
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * w;
+                    this.y = Math.random() * h;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.speedY = Math.random() * 0.5 - 0.25;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x > w) this.x = 0;
+                    if (this.x < 0) this.x = w;
+                    if (this.y > h) this.y = 0;
+                    if (this.y < 0) this.y = h;
+                }
+
+                draw() {
+                    ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+                particles.forEach(p => { p.update(); p.draw(); });
+                for(let i=0; i<particles.length; i++) {
+                    for(let j=i+1; j<particles.length; j++) {
+                        let dx = particles[i].x - particles[j].x;
+                        let dy = particles[i].y - particles[j].y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+                        if(dist < 100) {
+                            ctx.strokeStyle = `rgba(0, 255, 136, ${0.1 * (1 - dist/100)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.onload = function() {
+            fetchImpact();
+            initParticles();
+            setInterval(fetchImpact, 5000); // Sync every 5s
+        };
+    </script>
+</body>
+
+</html>

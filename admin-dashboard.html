@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuddhi Admin</title>
+    <link rel="stylesheet" href="dashboard-style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body admin-body dark-mode">
+    
+    <!-- Sidebar -->
+    <nav class="sidebar light-sidebar" id="sidebar">
+        <div class="sidebar-header" style="border-bottom-color: var(--status-blue);">
+            <i class="fas fa-shield-alt logo-icon" style="color: #2196f3; filter: drop-shadow(0 0 5px #2196f3);"></i>
+            <span class="logo-text">Shuddhi Admin HQ</span>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="nav-item active" data-view="dashboard">
+                <i class="fas fa-chart-pie"></i>
+                <span>HQ Dashboard</span>
+            </li>
+            <li class="nav-item" data-view="iot-monitoring">
+                <i class="fas fa-satellite-dish"></i>
+                <span>IoT Bin Monitoring</span>
+            </li>
+            <li class="nav-item" data-view="route-optimizer">
+                <i class="fas fa-truck"></i>
+                <span>Route Optimizer</span>
+            </li>
+            <li class="nav-item" data-view="analytics">
+                <i class="fas fa-chart-bar"></i>
+                <span>City Analytics</span>
+            </li>
+            <li class="nav-item" data-view="market-control">
+                <i class="fas fa-store-alt"></i>
+                <span>Market Control</span>
+            </li>
+            <li class="nav-item" data-view="ngo-reports">
+                <i class="fas fa-file-contract"></i>
+                <span>NGO Reports</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <li class="nav-item" id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </li>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <header class="top-header light-header">
+            <div class="header-left">
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <h2 id="current-view-title" class="view-title">HQ Dashboard</h2>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=2196f3&color=fff" alt="Admin Profile">
+                    <span>System Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- HQ DASHBOARD VIEW -->
+            <div class="view-section active" id="view-dashboard">
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div class="stat-card card-purple ambient-float">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-data">
+                            <h2 style="font-size: 1.8rem; margin:0; line-height:1;">4,521</h2>
+                            <span>Total Users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card card-blue ambient-float" style="animation-delay: 0.2s;">
+                        <div class="stat-icon"><i class="fas fa-trash-alt"></i></div>
+                        <div class="stat-data">
+                            <h2 style="font-size: 1.8rem; margin:0; line-height:1;">128</h2>
+                            <span>Active Smart Bins</span>
+                        </div>
+                    </div>
+                    <div class="stat-card card-orange ambient-float" style="animation-delay: 0.4s;">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle" style="color: var(--red);"></i></div>
+                        <div class="stat-data">
+                            <h2 style="font-size: 1.8rem; margin:0; line-height:1;">12</h2>
+                            <span>Critical Bins</span>
+                        </div>
+                    </div>
+                    <div class="stat-card card-green ambient-float" style="animation-delay: 0.6s;">
+                        <div class="stat-icon"><i class="fas fa-gift"></i></div>
+                        <div class="stat-data">
+                            <h2 style="font-size: 1.8rem; margin:0; line-height:1;">890</h2>
+                            <span>Rewards Claimed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid mt-3" style="grid-template-columns: 2fr 1fr;">
+                    <div class="glass-panel widget">
+                        <h3><i class="fas fa-chart-area"></i> System Health Overview</h3>
+                        <div style="height: 300px; display: flex; align-items: center; justify-content: center; width: 100%;">
+                            <canvas id="hq-health-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-panel widget">
+                        <h3><i class="fas fa-history"></i> Recent Activity Logs</h3>
+                        <div class="bin-list">
+                            <div class="bin-item">
+                                <div class="bin-icon green" style="width: 30px; height: 30px; font-size: 0.9rem;"><i class="fas fa-check"></i></div>
+                                <div class="bin-details">
+                                    <h4>User 'Alex' scanned plastic.</h4>
+                                    <p>2 mins ago • +20 pts</p>
+                                </div>
+                            </div>
+                            <div class="bin-item">
+                                <div class="bin-icon red" style="width: 30px; height: 30px; font-size: 0.9rem;"><i class="fas fa-battery-full"></i></div>
+                                <div class="bin-details">
+                                    <h4>Bin #82 reached 95% capacity.</h4>
+                                    <p>15 mins ago • Alert Sent</p>
+                                </div>
+                            </div>
+                            <div class="bin-item">
+                                <div class="bin-icon yellow" style="width: 30px; height: 30px; font-size: 0.9rem;"><i class="fas fa-truck"></i></div>
+                                <div class="bin-details">
+                                    <h4>Truck Alpha dispatched.</h4>
+                                    <p>1 hour ago • Route active</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OTHER ADMIN VIEWS -->
+            <div class="view-section" id="view-iot-monitoring" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2><i class="fas fa-satellite-dish"></i> Live IoT Smart Bins</h2>
+                    <button class="primary-btn"><i class="fas fa-sync"></i> Refresh Sensors</button>
+                </div>
+                
+                <div class="dashboard-grid" style="grid-template-columns: 1fr 2fr;">
+                    <div class="glass-panel widget">
+                        <h3>Bin Status Log</h3>
+                        <div class="bin-list" id="iot-bin-list">
+                            <div class="bin-item border-left-red">
+                                <div class="bin-details">
+                                    <h4>Downtown Bin #44</h4>
+                                    <p class="text-red">95% Full - Temp: 28°C</p>
+                                </div>
+                                <span class="badge red">Critical</span>
+                            </div>
+                            <div class="bin-item border-left-yellow">
+                                <div class="bin-details">
+                                    <h4>Central Park #12</h4>
+                                    <p class="text-yellow">60% Full - Temp: 22°C</p>
+                                </div>
+                                <span class="badge yellow">Warning</span>
+                            </div>
+                             <div class="bin-item border-left-green">
+                                <div class="bin-details">
+                                    <h4>Mall #89</h4>
+                                    <p class="text-green">15% Full - Temp: 21°C</p>
+                                </div>
+                                <span class="badge green">Good</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel widget" style="height: 500px;" id="iot-map-container">
+                        <!-- Google MAP Embedded -->
+                        <iframe 
+                            id="admin-iot-map"
+                            width="100%" 
+                            height="100%" 
+                            style="border:0; border-radius: 8px;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d193595.2528094056!2d-74.14483030292534!3d40.697663278936306!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-section" id="view-route-optimizer" style="display: none;">
+                <h2><i class="fas fa-truck"></i> Garbage Truck AI Route Optimizer</h2>
+                <div class="dashboard-grid mt-3" style="grid-template-columns: 300px 1fr;">
+                    <div>
+                        <div class="glass-panel p-3 mb-3 text-center">
+                            <h4 class="text-muted">Estimated Fuel Savings</h4>
+                            <h2 class="text-green mt-2">24%</h2>
+                            <p class="text-muted text-sm">Compared to static routes</p>
+                        </div>
+                        <div class="glass-panel widget">
+                            <h3>Active Fleets</h3>
+                            <div class="mt-2">
+                                <p><i class="fas fa-truck text-blue"></i> Truck Alpha (En route to Downtown)</p>
+                                <div class="progress-container mt-1"><div class="progress-bar" style="width: 40%; background: #2196f3;"></div></div>
+                            </div>
+                            <div class="mt-3">
+                                <p><i class="fas fa-truck text-gold"></i> Truck Beta (Idle)</p>
+                                <button class="ghost-btn-dark mt-2 btn-sm" style="width: 100%;">Dispatch to Red Zones</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="height: 500px; border-radius: 12px; overflow: hidden;">
+                         <!-- Google MAP with Routing Embed -->
+                         <iframe 
+                            id="admin-route-map"
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d24194.279691456184!2d-74.00499!3d40.71359!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x89c25a22283adba1%3A0x6d9050d22384a3aa!2sBattery%20Park%2C%20New%20York%2C%20NY!3m2!1d40.7032775!2d-74.0170279!4m5!1s0x89c258ffe0f3d6cb%3A0xb3ca2c366e60b8ab!2sUnion%20Square%2C%20New%20York%2C%20NY!3m2!1d40.7358633!2d-73.99108349999999!5e0!3m2!1sen!2sus!4v1700000000005!5m2!1sen!2sus">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-section" id="view-analytics" style="display: none;">
+                <h2><i class="fas fa-chart-bar"></i> City Recycling Analytics</h2>
+                <div class="dashboard-grid mt-3">
+                    <div class="glass-panel widget">
+                        <h3>Waste Categories Breakdown</h3>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="category-pie-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel widget">
+                        <h3>Community Participation Growth</h3>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="growth-line-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-grid mt-3">
+                    <div class="glass-panel widget">
+                        <h3><i class="fas fa-leaf text-green"></i> Carbon Footprint Offset</h3>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="carbon-offset-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-panel widget">
+                        <h3><i class="fas fa-radar text-blue"></i> Bin Fullness & Activity Radar</h3>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="bin-fullness-radar"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-section" id="view-market-control" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2><i class="fas fa-store-alt"></i> Market Control</h2>
+                    <button class="primary-btn"><i class="fas fa-plus"></i> Add New Reward</button>
+                </div>
+                
+                <div class="dashboard-grid mt-3 mb-4">
+                    <div class="glass-panel widget">
+                        <h3><i class="fas fa-chart-line text-orange" style="color: #ff9800;"></i> Point Economy Flow</h3>
+                        <div style="position: relative; height: 250px; width: 100%;">
+                            <canvas id="market-economy-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3">
+                    <table class="leaderboard-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--glass-border);">
+                                <th style="padding: 15px;">Product ID</th>
+                                <th style="padding: 15px;">Name</th>
+                                <th style="padding: 15px;">Cost (Points)</th>
+                                <th style="padding: 15px;">Stock</th>
+                                <th style="padding: 15px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 15px;">PRD-001</td>
+                                <td style="padding: 15px;">Reusable Cloth Bag</td>
+                                <td style="padding: 15px;">500</td>
+                                <td style="padding: 15px; color: var(--status-green);">142</td>
+                                <td style="padding: 15px;"><button class="ghost-btn-dark btn-sm">Edit</button></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 15px;">PRD-002</td>
+                                <td style="padding: 15px;">Plant a Tree</td>
+                                <td style="padding: 15px;">1500</td>
+                                <td style="padding: 15px; color: var(--status-green);">Unlimited</td>
+                                <td style="padding: 15px;"><button class="ghost-btn-dark btn-sm">Edit</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="view-section" id="view-ngo-reports" style="display: none;">
+                <h2><i class="fas fa-file-contract"></i> NGO & Government Reports</h2>
+                <div class="dashboard-grid mt-3">
+                    <div class="glass-panel text-center" style="padding: 40px;">
+                        <i class="fas fa-file-pdf text-red" style="font-size: 4rem; margin-bottom: 15px;"></i>
+                        <h3>Monthly Sustainability Report</h3>
+                        <p class="text-muted mt-2">Comprehensive data covering CO2 offsets, plastics recycled, and zone activity.</p>
+                        <button class="primary-btn mt-3"><i class="fas fa-download"></i> Generate PDF</button>
+                    </div>
+                     <div class="glass-panel text-center" style="padding: 40px;">
+                        <i class="fas fa-file-excel text-green" style="font-size: 4rem; margin-bottom: 15px;"></i>
+                        <h3>Raw Sensor Data Export</h3>
+                        <p class="text-muted mt-2">Export IoT data from all active smart bins for external analysis.</p>
+                        <button class="primary-btn mt-3"><i class="fas fa-download"></i> Export CSV</button>
+                    </div>
+                </div>
+                <div class="glass-panel widget mt-3">
+                    <h3><i class="fas fa-globe text-blue"></i> Cumulative Global Impact</h3>
+                    <div style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="ngo-impact-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="dashboard-script.js"></script>
+    <script src="admin-script.js"></script>
+</body>
+</html>

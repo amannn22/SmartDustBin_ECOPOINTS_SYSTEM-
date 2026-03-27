@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ================= META ================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Conservation Guide</title>
+
+    <!-- ================= CSS ================= -->
+    <style>
+        /* ---------- ROOT / GLOBAL ---------- */
+        :root {
+            --primary: #00e6a8;
+            --primary-glow: rgba(0, 230, 168, 0.4);
+            --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b192c;
+            color: white;
+            min-height: 100vh;
+            line-height: 1.7;
+            font-size: 1.05rem;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== BACKGROUND EFFECTS ===== */
+        .bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(0, 230, 168, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.12) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: pulse-glow 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
+        }
+
+        /* ---------- LAYOUT ---------- */
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .section {
+            margin-top: 40px;
+        }
+
+        /* ---------- NAVIGATION LINK ---------- */
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            color: #0b192c;
+            background: #00e6a8;
+            border-color: #00e6a8;
+            box-shadow: 0 0 25px rgba(0, 230, 168, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ---------- TITLE ---------- */
+        .title {
+            text-align: center;
+            /* ---------- TITLE ---------- */
+        }
+
+        .title h1 {
+            font-size: 3.2rem;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 15px rgba(0, 230, 168, 0.4);
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #a8e6cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ---------- QUOTE ---------- */
+        .quote {
+            text-align: center;
+            font-size: 1.3rem;
+            font-style: italic;
+            opacity: 0.9;
+            margin: 30px auto;
+            max-width: 800px;
+            padding: 20px;
+            border-left: 5px solid var(--primary);
+            background: rgba(0, 230, 168, 0.05);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .quote span {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        /* ---------- CARD / CONTENT BLOCKS ---------- */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            background: var(--glass-hover);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .card p {
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: justify;
+        }
+        
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ---------- LISTS ---------- */
+        .practices-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .practices-list li {
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .practices-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .practices-list li::before {
+            content: "💧";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .highlight {
+            color: var(--primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+
+        <div style="margin-bottom: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;">
+            <a href="recycling_tips.html" class="nav-link">🏠 Home</a>
+            <a href="dashboard.html" class="nav-link" style="border-color: var(--accent-blue); color: var(--accent-blue);">🚀 Smart Dashboard</a>
+            <a href="carbon_calculator.html" class="nav-link">🌍 Carbon Dashboard</a>
+            <a href="water_saved.html" class="nav-link">💧 Water Analytics</a>
+            <a href="trees_saved.html" class="nav-link">🌳 Trees Saved</a>
+            <a href="carbon_reduction_guide.html" class="nav-link">📉 Reduction Guide</a>
+            <a href="water_conservation.html" class="nav-link" style="background: #00e6a8; color: #0b192c;">📖 Water Guide</a>
+        </div>
+
+        <!-- ================= TITLE ================= -->
+        <div class="title">
+            <h1>Water Conservation</h1>
+            <h3 style="color: var(--primary); margin-top: -5px; letter-spacing: 1px;">Good Practices For The Future</h3>
+        </div>
+
+        <div class="quote">
+            "We should not forget that it will be just as important to our descendants to be prosperous in their time as it is to us to be prosperous in our time."
+            <span>– Theodore Roosevelt</span>
+        </div>
+
+        <!-- ================= INTRODUCTION ================= -->
+        <div class="card">
+            <p>We being civilized humans, should conserve water and it is our necessity to realize <span class="highlight">"Civilization is optimum utilization of resources for maximum benefit of mankind"</span>.</p>
+            
+            <p>Water is our body's principal chemical component and makes up about 60 percent of our body weight and we depend on water to survive. Lack of water can lead to dehydration. Water is lost through breath, perspiration, urine and bowel movements. For your body to function properly, you must replenish its water supply by consuming beverages and foods that contain water. But in this era, the entire world is facing acute scarcity for fresh, potable water which has become a limited resource.</p>
+            
+            <p>Even though Earth is covered in water, salt water can only be consumed after undergoing desalination. In addition, droughts further limit access to clean and fresh water, and people need to take steps to reduce water use and save as much water as possible. In some areas of the world, access to water is limited due to contamination. People who have access to fresh water can take steps to limit their use of water to avoid waste.</p>
+        </div>
+
+        <!-- ================= GLOBAL CRISIS ================= -->
+        <div class="card">
+            <h2>🌍 The Global Water Crisis</h2>
+            
+            <p>By 2050, about <span class="highlight">12,000 cubic kilometers</span> of water will be required to feed the world's growing population. To produce 1 kg of wheat, we need about 1,550 liters of water. It is said that the third world war will be fought for water. Every country, irrespective of developing or developed, is feeling the pressure of dwindling water supply.</p>
+
+            <p>Some countries like Israel (where scarcity of water is much worse) and the Netherlands (where there is abundant water availability) are doing a good job in managing their water supplies, and the biggest users of freshwater is the agricultural industry.</p>
+
+            <p>India has 16% of global population, but only <span class="highlight">4% of world's fresh water</span> is present in our country, which finally attributes to a fresh water crisis. Half of India's water supply in rural areas, where 70% of the country's population live, is routinely contaminated with toxic bacteria and 600,000 Indian children die of diarrhea or pneumonia, often caused by toxic water or poor hygiene. Employment in manufacturing industries in India has declined in recent years, and a prime reason is that companies face difficulties getting clean water.</p>
+            
+            <p>In view of rapidly growing population, over exploitation of ground water resources, pollution of surface and ground water resources, coupled with adverse impact of climate change, and considering the development need of our fast growing country, there is an urgent need to promote as well as consolidate the activities of water conservation, optimization of water use efficiency and water demand management in the country, through a holistic and integrated approach.</p>
+        </div>
+
+        <!-- ================= REGIONAL IMPACT ================= -->
+        <div class="card">
+            <h2>📉 Regional Impact & Poverty</h2>
+            
+            <p>Even though Kerala is receiving an average annual rain fall of about 3000 mm when compared to other states of India; the State has been experiencing increasing incidents of drought in the recent past. In general, water has a socio-economic effect on the livelihood of every individual and on the country's outlook towards building up of future generations.</p>
+            
+            <p>Drought in this region has affected the livelihood of the people thereby reducing the water availability for drinking and agriculture of the area. Hence a strategy has to be derived to use the available water resources to the maximum potential in an efficient way to cater basic needs of every living being and enhance the livelihood of the population to the maximum extent, thus alleviating poverty without compromising the interests of future generations.</p>
+            
+            <p>On the other hand, it should also aim for the sustainable conservation of ecosystems by ensuring the effective utilization and conservation of basic resources such as land, water, and biodiversity. It is our duty to conserve water for our grandchildren and nevertheless, it will be the biggest asset which we are going to transfer to our forthcoming generations. It will be the only one thing about which they might remember us with a positive attitude.</p>
+        </div>
+
+        <!-- ================= WHY CONSERVE ================= -->
+        <div class="card">
+            <h2>💡 Why You Should Conserve Water</h2>
+            
+            <p>People should do their best to conserve water for three reasons. The less water used or wasted by people, the less contaminated water we create. In some cases, using excess amounts of water puts strain on septic and sewage systems, and it leads to contamination of groundwater, as untreated, dirty water seeps from the sewage system into the ground.</p>
+            
+            <p><span class="highlight">Water conservation reduces energy use</span> and can even save households money. Most families pay to use water in their cities or regions. The less water a household uses, the less they have to pay each period. Appliances that use water, such as washing machines and dishwashers, also use a considerable amount of energy.</p>
+            
+            <p>Conserving water now allows cities and regions to plan for more efficient use of the water resources in the future. If most of an area's clean water is wasted, and there will not be water for future generations to use, meaning the city will need to come up with new ways to produce clean, fresh water, which will ultimately be at the taxpayers' expense.</p>
+        </div>
+
+        <!-- ================= SIMPLE PRACTICES ================= -->
+        <div class="card">
+            <h2>🏠 Simple Water Conservation Practices</h2>
+            <p style="margin-bottom: 25px; opacity: 0.8; font-style: italic;">Saving water at home does not require any significant cost outlay. Although there are water-saving appliances and water conservation systems such as rain water harvesting, & drip irrigation which will be economical on longer duration when compared to initial cost.</p>
+            
+            <ul class="practices-list">
+                <li>By using water-saving features you can reduce your in-home water use by 35%. This means the average household, which uses 520,000 liters per year, could <span class="highlight">save 180,000 liters of water per year</span>. On a daily basis, the average household, using 1400 liters per day, could save 500 liters of water per day.</li>
+                <li>Put an inch or two of sand or pebbles inside each of two plastic bottles. Fill the bottles with water, screw the lids on, and put them in your toilet tank, safely away from operating mechanisms. This may save 40 or more liters of water per day. Be sure at least three liters of water remain in tank so it will flush properly. Two flushes at 7 liters are worse than a single 10 liter flush.</li>
+                <li>Replacing an old toilet by upgrading to efficient fixtures like an ultra-low volume flush model which represents 70% savings in water and cut indoor water use by about 30%, or installing a dual flush converter that turns a standard toilet into a dual flush toilet, saving an average family 60,000 litres of water each year.</li>
+                <li>Use Washing Machine for only full Loads & avoid the permanent press cycle, which uses an additional 20 liters for the extra rinse. For partial loads, adjust water levels to match the size of the load. New Energy Star rated washers use 35–50% less water and 50% less energy per load.</li>
+                <li>Regulate the time of Shower as long showers can use 20 to 40 litres every unneeded minute. Low-flow means it uses less than 10 litres per minute. Turn off the shower after soaping up, then turn it back on to rinse. A four-minute shower uses approximately 80 to 160 litres water.</li>
+                <li>Turn off water after you wet your toothbrush. There is no need to keep the water running while brushing your teeth. Just wet your brush and fill a glass for mouth rinsing.</li>
+                <li>Rinse Your Razor in the cup as this will rinse your razor just as well as running water, with far less waste of water.</li>
+                <li>Check Faucets and Pipes for Leaks. A small drip from a worn faucet washer can waste 80 litres of water per day. Larger leaks can waste hundreds of liters. Dry sinks and tubs thoroughly and allow to sit for an hour. If you notice wetness, you’ve found a leak.</li>
+                <li>Put a little food coloring in your toilet tank. If, without flushing, the color begins to appear in the bowl within 30 minutes, you have a leak that should be repaired immediately.</li>
+                <li>Read the house water meter before and after a two-hour period when no water is being used. If the meter does not read exactly the same, there is a leak.</li>
+                <li>Clean the car using a pail of soapy water. Use the hose only for rinsing; this simple practice can save when washing a car. Use a spray nozzle when rinsing for more efficient use of water.</li>
+            </ul>
+        </div>
+
+        <!-- ================= MAJOR PRACTICES ================= -->
+        <div class="card">
+            <h2>🏭 Major Water Conservation Practices</h2>
+            
+            <ul class="practices-list">
+                <li>Enhancement of river bed depleted due to sand mining by building water conservation structures like check dams or Regulators based on site conditions in the main river and as well as in tributaries.</li>
+                <li>Micro Irrigation systems should be adopted using renewable energy of sun and wind to run the pumps and thereby start the practice of cash crops/vegetable which has turned fruitful in adjacent severe drought states.</li>
+                <li>Rejuvenate the Ponds and connect with rivers to feed them wherever possible.</li>
+                <li>Enforce measures to safeguard the river from contamination through public participation thereby ensuring pollution-free water sources, Revival of water sources and Water conservation with the help of people's involvement.</li>
+                <li>The lead work participation of periodic cleaning of adjacent river course which becomes dry to be done by agencies like NSS of Educational institutions during drought season.</li>
+            </ul>
+        </div>
+
+        <!-- ================= CONCLUSION ================= -->
+        <div class="card" style="text-align: center;">
+            <p>The demand for water is enormous, and the way in which water has been used has traditionally outstripped supply. Every human being is responsible to implement new strategies to encourage a decrease in water use as a means of managing a growing population.</p>
+            
+            <p>Where there is a will there is away… <span class="highlight">Let us take up good and efficient practices and transfer the value of sharing most precious resource to our forthcoming generation, as nothing is more dear than WATER…</span></p>
+        </div>
+
+    </div>
+
+    <!-- Particle Engine -->
+    <script>
+        window.onload = function() {
+            initParticles();
+        };
+
+        function initParticles() {
+            const canvas = document.getElementById('bg-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let w, h;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+
+            window.onresize = resize;
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * w;
+                    this.y = Math.random() * h;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.speedY = Math.random() * 0.5 - 0.25;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x > w) this.x = 0;
+                    if (this.x < 0) this.x = w;
+                    if (this.y > h) this.y = 0;
+                    if (this.y < 0) this.y = h;
+                }
+
+                draw() {
+                    ctx.fillStyle = `rgba(0, 230, 168, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                
+                for(let i=0; i<particles.length; i++) {
+                    for(let j=i+1; j<particles.length; j++) {
+                        let dx = particles[i].x - particles[j].x;
+                        let dy = particles[i].y - particles[j].y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+                        if(dist < 100) {
+                            ctx.strokeStyle = `rgba(0, 230, 168, ${0.1 * (1 - dist/100)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+
+</body>
+
+</html>

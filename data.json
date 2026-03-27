@@ -1,0 +1,23 @@
+{
+  "today": {
+    "water": 10,
+    "trees": 0.01,
+    "carbon": 0.08,
+    "count": 1,
+    "plastic": 0,
+    "paper": 1,
+    "metal": 0,
+    "organic": 0
+  },
+  "total": {
+    "water": 10,
+    "trees": 0.01,
+    "carbon": 0.08,
+    "count": 1,
+    "plastic": 0,
+    "paper": 1,
+    "metal": 0,
+    "organic": 0
+  },
+  "history": []
+}

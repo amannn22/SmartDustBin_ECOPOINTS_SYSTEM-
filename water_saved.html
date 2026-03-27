@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ================= META ================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Saved Dashboard & Analytics</title>
+
+    <!-- ================= CSS ================= -->
+    <style>
+        /* ---------- ROOT / GLOBAL ---------- */
+        :root {
+            --primary: #00e6a8;
+            --primary-glow: rgba(0, 230, 168, 0.4);
+            --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b192c;
+            color: white;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== BACKGROUND EFFECTS ===== */
+        .bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(0, 230, 168, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.12) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: pulse-glow 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
+        }
+
+        /* ---------- LAYOUT ---------- */
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        /* ---------- NAVIGATION LINK ---------- */
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            color: #0b192c;
+            background: #00e6a8;
+            border-color: #00e6a8;
+            box-shadow: 0 0 25px rgba(0, 230, 168, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* ---------- TITLE ---------- */
+        .title {
+            text-align: center;
+        }
+
+        .title h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0, 230, 168, 0.4);
+            background: linear-gradient(to right, #ffffff, #a8e6cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: text-pulse 3s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% { text-shadow: 0 4px 20px rgba(0, 230, 168, 0.4); }
+            100% { text-shadow: 0 4px 40px rgba(0, 230, 168, 0.8); }
+        }
+
+        .title p {
+            opacity: 0.85;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ---------- CARD ---------- */
+        .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            left: 150%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0, 230, 168, 0.15);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ---------- GRID LAYOUTS ---------- */
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .grid-buttons {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        }
+
+        /* ---------- HIGHLIGHT DASHBOARD ---------- */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .total-wrapper {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .counter {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin: 10px 0;
+        }
+
+        /* ---------- GAMIFICATION (LEVELS) ---------- */
+        .level-wrapper {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .level-badge {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: gold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* ---------- PROGRESS BARS ---------- */
+        .progress-container {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00e6a8, #00b386, #00e6a8);
+            background-size: 200% 100%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px var(--primary-glow);
+            animation: gradient-move 3s linear infinite;
+        }
+
+        @keyframes gradient-move {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+        
+        .progress-bar.gold {
+            background: linear-gradient(90deg, #ffd700, #ffaa00, #ffd700);
+            background-size: 200% 100%;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            animation: gradient-move 3s linear infinite;
+        }
+
+        /* ---------- CATEGORY BREAKDOWN ---------- */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        .cat-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .cat-info {
+            flex-grow: 1;
+        }
+
+        .cat-value {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-action {
+            background: linear-gradient(45deg, rgba(0, 230, 168, 0.2), rgba(0, 230, 168, 0.1));
+            border: 1px solid rgba(0, 230, 168, 0.3);
+        }
+
+        .btn-action:hover {
+            background: var(--primary);
+            color: black;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* ---------- FILTER TABS ---------- */
+        .filters {
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filters .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .filters .active {
+            background: var(--primary);
+            color: black;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* ---------- INSIGHTS ---------- */
+        .insight-box {
+            text-align: center;
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+            padding: 10px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse-text {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+
+        <div style="margin-bottom: 20px;">
+            <a href="recycling_tips.html" class="nav-link">🏠 Home</a>
+            <a href="dashboard.html" class="nav-link" style="border-color: var(--accent-blue); color: var(--accent-blue);">🚀 Smart Dashboard</a>
+            <a href="water_saved.html" class="nav-link" style="background: var(--accent-blue); color: #0b192c;">💧 Water Analytics</a>
+            <a href="carbon_calculator.html" class="nav-link">🌍 Carbon Dashboard</a>
+            <a href="trees_saved.html" class="nav-link">🌳 Trees Saved</a>
+            <a href="carbon_reduction_guide.html" class="nav-link">📉 Reduction Guide</a>
+            <a href="water_conservation.html" class="nav-link">📖 Water Guide</a>
+        </div>
+
+        <!-- ================= TITLE ================= -->
+        <div class="title">
+            <h1>💧 Water Savings Analytics</h1>
+            <p>Track your environmental impact! See how much water your recycling efforts conserve compared to industrial manufacturing.</p>
+        </div>
+
+        <!-- ================= FILTER ================= -->
+        <div class="section filters">
+            <button class="btn active" onclick="switchMode('today', this)">Today</button>
+            <button class="btn" onclick="switchMode('week', this)">This Week</button>
+            <button class="btn" onclick="switchMode('month', this)">This Month</button>
+            <button class="btn" onclick="switchMode('total', this)">All Time</button>
+        </div>
+
+        <!-- ================= MAIN DASHBOARD ================= -->
+        <div class="section card">
+            <div class="dashboard-header">
+                
+                <!-- Total Display -->
+                <div class="total-wrapper">
+                    <p style="margin:0; opacity:0.8; font-size:1.1rem; text-transform: uppercase; letter-spacing:1px;">Total Water Saved</p>
+                    <div class="counter" id="totalDisplay">0</div>
+                    <p style="margin:0; opacity:0.8; font-size:1.1rem;">Liters</p>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span id="goalLabel">Goal: 500 L</span>
+                            <span id="goalPercent">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gamification -->
+                <div class="level-wrapper">
+                    <p style="margin:0 0 10px 0; opacity:0.8; text-transform: uppercase; letter-spacing:1px;">Recycler Status</p>
+                    <div class="level-badge" id="levelBadge">🌱 Seedling</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Level Progress (XP)</span>
+                            <span id="xpPercent">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar gold" id="xpProgressBar"></div>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; margin-top: 15px; opacity: 0.8;" id="xpNextLevel">Save 100L more to level up!</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= DETAILS GRID ================= -->
+        <div class="grid section">
+            
+            <!-- Category Breakdown -->
+            <div class="card">
+                <h3>📊 Category Breakdown</h3>
+                <div class="category-list">
+                    <div class="category-item">
+                        <div class="cat-icon">🧴</div>
+                        <div class="cat-info">Plastic<br><small style="opacity:0.6;">3L per item</small></div>
+                        <div class="cat-value" id="val-plastic">0 L</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="cat-icon">📄</div>
+                        <div class="cat-info">Paper<br><small style="opacity:0.6;">10L per item</small></div>
+                        <div class="cat-value" id="val-paper">0 L</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="cat-icon">🥫</div>
+                        <div class="cat-info">Metal<br><small style="opacity:0.6;">15L per item</small></div>
+                        <div class="cat-value" id="val-metal">0 L</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="cat-icon">🍾</div>
+                        <div class="cat-info">Glass<br><small style="opacity:0.6;">5L per item</small></div>
+                        <div class="cat-value" id="val-glass">0 L</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="cat-icon">👕</div>
+                        <div class="cat-info">Textiles<br><small style="opacity:0.6;">20L per item</small></div>
+                        <div class="cat-value" id="val-textiles">0 L</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="cat-icon">💻</div>
+                        <div class="cat-info">E-Waste<br><small style="opacity:0.6;">50L per item</small></div>
+                        <div class="cat-value" id="val-ewaste">0 L</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Simulation -->
+            <div class="card" style="display: flex; flex-direction: column;">
+                <h3>♻️ Log Recycling Action</h3>
+                <p style="opacity:0.8; margin-top:0;">Tap a material below to log it into your system and instantly see your water savings update.</p>
+                
+                <div class="grid-buttons" style="margin-top: 10px; flex-grow: 1;">
+                    <button class="btn btn-action" onclick="handleAction('plastic')">🧴 Plastic (+3L)</button>
+                    <button class="btn btn-action" onclick="handleAction('paper')">📄 Paper (+10L)</button>
+                    <button class="btn btn-action" onclick="handleAction('metal')">🥫 Metal (+15L)</button>
+                    <button class="btn btn-action" onclick="handleAction('glass')">🍾 Glass (+5L)</button>
+                    <button class="btn btn-action" onclick="handleAction('textiles')">👕 Textiles (+20L)</button>
+                    <button class="btn btn-action" onclick="handleAction('ewaste')">💻 E-Waste (+50L)</button>
+                </div>
+                
+                <button class="btn" onclick="resetData()" style="margin-top: 25px; background: rgba(244, 67, 54, 0.2); color: #ff8a80; border: 1px solid rgba(244, 67, 54, 0.3);">⚠️ Reset All Analytics</button>
+            </div>
+        </div>
+
+        <!-- ================= INSIGHTS ================= -->
+        <div class="section card">
+            <h3>🧠 Environmental Intelligence</h3>
+            <div class="insight-box" id="insightText">
+                Log your first item to see your environmental impact.
+            </div>
+        </div>
+
+        <!-- ================= ADDITIONAL DATA ================= -->
+        <div class="section card" style="margin-bottom: 40px;">
+            <h3>📊 The Hidden Water Footprint</h3>
+            <p style="opacity: 0.8; margin-bottom: 20px;">Every product we consume requires massive amounts of water to manufacture. Recycling helps offset this hidden footprint. Here is the hidden water cost of common items:</p>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">👕</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">2,700 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Cotton T-Shirt</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">👖</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">7,600 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Pair of Jeans</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📱</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">12,000 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Smartphone</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">☕</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">140 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Cup of Coffee</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🚗</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">147,000 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Typical Car</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🍔</div>
+                    <div style="font-weight: bold; color: #00e6a8; font-size: 1.2rem;">2,400 Liters</div>
+                    <div style="opacity: 0.8; font-size: 0.9rem;">One Hamburger</div>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 25px; opacity: 0.9; font-style: italic;">By extending the life of these products or recycling their materials, we eliminate the need to extract this massive amount of fresh water again!</p>
+        </div>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* ---------- CONSTANTS ---------- */
+        // Liters of water saved per unit of material recycled
+        const WATER_MAP = {
+            plastic: 3,
+            paper: 10,
+            metal: 15,
+            glass: 5,
+            textiles: 20,
+            ewaste: 50
+        };
+
+        const BASE_GOAL = 500; // Base daily goal
+
+        // Leveling system (XP = Total liters saved over all time)
+        const LEVELS = [
+            { name: "🌱 Seedling", minXp: 0, color: "#4caf50" },
+            { name: "🌿 Sprout", minXp: 100, color: "#8bc34a" },
+            { name: "🌳 Guardian", minXp: 500, color: "#cddc39" },
+            { name: "🌍 Ranger", minXp: 1000, color: "#00bcd4" },
+            { name: "🦸 Hero", minXp: 2500, color: "#2196f3" },
+            { name: "👑 Legend", minXp: 5000, color: "#9c27b0" },
+            { name: "⭐ Master", minXp: 10000, color: "#ff9800" }
+        ];
+
+        /* ---------- STATE ---------- */
+        let state = {
+            mode: "today", // today, week, month, total
+            data: {
+                today: { plastic: 0, paper: 0, metal: 0, glass: 0, textiles: 0, ewaste: 0 },
+                week: { plastic: 0, paper: 0, metal: 0, glass: 0, textiles: 0, ewaste: 0 },
+                month: { plastic: 0, paper: 0, metal: 0, glass: 0, textiles: 0, ewaste: 0 },
+                total: { plastic: 0, paper: 0, metal: 0, glass: 0, textiles: 0, ewaste: 0 }
+            }
+        };
+
+        /* ---------- INITIALIZATION ---------- */
+        const API_BASE = (window.API_BASE_URL || "http://localhost:5000") + "/api";
+
+        async function addEntry(type) {
+            try {
+                // Post to backend
+                await fetch(`${API_BASE}/recycle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type })
+                });
+                
+                // Refresh data from source of truth
+                await fetchGlobalData();
+            } catch (err) {
+                console.warn("Backend offline. Logging to local storage only.", err);
+                // Fallback to local storage if backend is offline
+                let current = parseInt(localStorage.getItem(type) || 0);
+                localStorage.setItem(type, (current + WATER_MAP[type]).toString());
+                updateStats(); // Update UI based on local storage
+            }
+        }
+
+        async function fetchGlobalData() {
+            try {
+                const res = await fetch(`${API_BASE}/impact`);
+                const data = await res.json();
+                const total = data.total; // Use total for this dashboard's cumulative view
+                
+                // Map backend keys to existing local logic
+                localStorage.setItem('plastic', (total.plastic || 0).toString());
+                localStorage.setItem('paper', (total.paper || 0).toString());
+                localStorage.setItem('metal', (total.metal || 0).toString());
+                localStorage.setItem('glass', (total.glass || 0).toString()); // Added glass
+                localStorage.setItem('textiles', (total.textiles || 0).toString()); // Added textiles
+                localStorage.setItem('ewaste', (total.ewaste || 0).toString()); // Added ewaste
+                // Note: 'organic' from the instruction was not in WATER_MAP, so I'm using existing categories.
+                
+                updateStats();
+            } catch (err) {
+                console.warn("Backend offline or error fetching data. Using local cache.", err);
+                updateStats(); // Update UI based on whatever is in local storage
+            }
+        }
+
+        function init() {
+            // The init function is now largely replaced by fetchGlobalData on load.
+            // This function can remain for any other initial setup not related to data fetching.
+            // For now, it just ensures a render if fetchGlobalData fails or is not yet complete.
+            render();
+        }
+
+        /* ---------- ACTION HANDLER ---------- */
+        function handleAction(type) {
+            addEntry(type); // Use the new backend sync function
+
+            // Visual feedback on the button
+            const btnSource = event.currentTarget;
+            btnSource.style.transform = "scale(0.95)";
+            setTimeout(() => btnSource.style.transform = "scale(1)", 150);
+        }
+
+        /* ---------- UTILITIES ---------- */
+        async function resetData() {
+            if(confirm("Are you sure you want to reset all your environmental data? This cannot be undone.")) {
+                try {
+                    await fetch(`${API_BASE}/reset`, { method: 'POST' });
+                    console.log("Backend data reset.");
+                } catch (err) {
+                    console.warn("Backend offline. Resetting local storage only.", err);
+                }
+                
+                // Clear local storage for all categories
+                for (const key in WATER_MAP) {
+                    localStorage.setItem(key, '0');
+                }
+                // Clear the old combined state if it still exists
+                localStorage.removeItem('recycling_analytics_data');
+
+                fetchGlobalData(); // Re-fetch or update UI
+            }
+        }
+
+        function calculateTotal(period) {
+            let sum = 0;
+            for (const key in WATER_MAP) {
+                // Read directly from localStorage for the 'total' period
+                // For 'today', 'week', 'month', this simplified version will just show 'total'
+                // A more complex implementation would involve date-based filtering from backend or more granular local storage.
+                sum += parseInt(localStorage.getItem(key) || 0);
+            }
+            return sum;
+        }
+
+        function switchMode(mode, btn) {
+            state.mode = mode;
+
+            document.querySelectorAll(".filters .btn")
+                .forEach(b => b.classList.remove("active"));
+
+            btn.classList.add("active");
+
+            render();
+        }
+
+        /* ---------- MAIN RENDER ---------- */
+        function updateStats() { // Renamed from render to avoid confusion with initial render
+            const currentTotal = calculateTotal(state.mode); // This will always be the grand total in this simplified version
+            const grandTotal = currentTotal; // In this version, currentTotal is always grandTotal
+
+            updateCounter(currentTotal);
+            updateBreakdown(); // No longer needs periodData, reads from localStorage
+            updateProgress(currentTotal);
+            updateGamification(grandTotal);
+            updateInsight(currentTotal);
+        }
+
+        function render() {
+            // Initial render call, will be updated by fetchGlobalData
+            updateStats();
+        }
+
+        /* ---------- UI UPDATES ---------- */
+        function updateCounter(value) {
+            animateValue("totalDisplay", value, "");
+        }
+
+        function updateBreakdown() { // Removed 'data' parameter
+            const categories = ["plastic", "paper", "metal", "glass", "textiles", "ewaste"];
+            categories.forEach(cat => {
+                const el = document.getElementById(`val-${cat}`);
+                if(el) {
+                    el.innerText = (parseInt(localStorage.getItem(cat) || 0)) + " L";
+                }
+            });
+        }
+
+        function updateProgress(value) {
+            // Adjust goal based on mode
+            let goalInfo = BASE_GOAL;
+            let goalText = "500 L";
+            
+            if (state.mode === "week") { goalInfo = BASE_GOAL * 5; goalText = "2,500 L"; }
+            else if (state.mode === "month") { goalInfo = BASE_GOAL * 20; goalText = "10,000 L"; }
+            else if (state.mode === "total") { goalInfo = BASE_GOAL * 100; goalText = "50,000 L"; }
+
+            const percent = Math.min((value / goalInfo) * 100, 100);
+            
+            document.getElementById("goalLabel").innerText = `Goal: ${goalText}`;
+            document.getElementById("goalPercent").innerText = Math.floor(percent) + "%";
+            document.getElementById("progressBar").style.width = percent + "%";
+        }
+
+        function updateGamification(totalXp) {
+            // Find current level
+            let currentLevel = LEVELS[0];
+            let nextLevel = LEVELS[1];
+            
+            for (let i = 0; i < LEVELS.length; i++) {
+                if (totalXp >= LEVELS[i].minXp) {
+                    currentLevel = LEVELS[i];
+                    nextLevel = LEVELS[i + 1] || LEVELS[i]; // Max level fallback
+                } else {
+                    break;
+                }
+            }
+
+            const badgeEl = document.getElementById("levelBadge");
+            badgeEl.innerText = currentLevel.name;
+            badgeEl.style.color = currentLevel.color;
+            badgeEl.style.textShadow = `0 0 10px ${currentLevel.color}80`; // 80 is 50% opacity hex
+            
+            if (currentLevel === nextLevel) {
+                // Max level reached
+                document.getElementById("xpPercent").innerText = "MAX";
+                document.getElementById("xpProgressBar").style.width = "100%";
+                document.getElementById("xpNextLevel").innerText = "You have reached the maximum rank!";
+            } else {
+                const xpNeeded = nextLevel.minXp - currentLevel.minXp;
+                const xpProgress = totalXp - currentLevel.minXp;
+                const percent = Math.floor((xpProgress / xpNeeded) * 100);
+                
+                document.getElementById("xpPercent").innerText = percent + "%";
+                document.getElementById("xpProgressBar").style.width = percent + "%";
+                document.getElementById("xpNextLevel").innerText = `Save ${nextLevel.minXp - totalXp}L more to reach ${nextLevel.name}!`;
+            }
+        }
+
+        function updateInsight(value) {
+            const element = document.getElementById("insightText");
+            
+            if (value === 0) {
+                element.innerText = "Log your first item today to see your environmental impact!";
+                element.classList.remove("pulse-text");
+                return;
+            }
+
+            // Real world comparisons
+            let insight = "";
+            if (value < 50) {
+                const drinkingDays = Math.floor(value / 3);
+                insight = `Equivalent to providing clean drinking water for a person for ${drinkingDays} days.`;
+            } else if (value < 300) {
+                const baths = Math.floor(value / 80);
+                insight = `You've saved enough water to fill ${baths} standard bathtubs!`;
+            } else if (value < 1000) {
+                const laundry = Math.floor(value / 50);
+                insight = `That's enough water to run a washing machine ${laundry} times!`;
+            } else if (value < 5000) {
+                const showers = Math.floor(value / 65);
+                insight = `Incredible! You saved enough for ${showers} full 10-minute showers.`;
+            } else {
+                const pools = (value / 50000).toFixed(2);
+                insight = `Legendary impact. You have saved ${pools} Olympic swimming pools worth of fresh water!`;
+                element.classList.add("pulse-text"); // Special effect for huge amounts
+            }
+
+            element.innerText = insight;
+        }
+
+        /* ---------- ANIMATION ---------- */
+        // Keep track of animations to prevent stuttering
+        let animationInterval;
+        
+        function animateValue(id, target, suffix) {
+            const obj = document.getElementById(id);
+            // Parse current value (stripping commas if necessary)
+            const currentInt = parseInt(obj.innerText.replace(/,/g, '')) || 0;
+            
+            if (currentInt === target) return;
+            
+            if (animationInterval) clearInterval(animationInterval);
+            
+            let current = currentInt;
+            const diff = target - currentInt;
+            const step = diff / 20; // 20 frames
+
+            animationInterval = setInterval(() => {
+                current += step;
+
+                // Stop condition based on direction
+                if ((step > 0 && current >= target) || (step < 0 && current <= target)) {
+                    current = target;
+                    clearInterval(animationInterval);
+                }
+
+                obj.innerText = Math.floor(current).toLocaleString() + suffix;
+
+            }, 20);
+        }
+
+        // Boot
+        window.onload = function() {
+            fetchGlobalData();
+            initParticles();
+            setInterval(fetchGlobalData, 5000);
+        };
+
+        // ===== PARTICLE SYSTEM =====
+        function initParticles() {
+            const canvas = document.getElementById('bg-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let w, h;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+
+            window.onresize = resize;
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * w;
+                    this.y = Math.random() * h;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.speedY = Math.random() * 0.5 - 0.25;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x > w) this.x = 0;
+                    if (this.x < 0) this.x = w;
+                    if (this.y > h) this.y = 0;
+                    if (this.y < 0) this.y = h;
+                }
+
+                draw() {
+                    ctx.fillStyle = `rgba(0, 230, 168, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                
+                for(let i=0; i<particles.length; i++) {
+                    for(let j=i+1; j<particles.length; j++) {
+                        let dx = particles[i].x - particles[j].x;
+                        let dy = particles[i].y - particles[j].y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+                        if(dist < 100) {
+                            ctx.strokeStyle = `rgba(0, 230, 168, ${0.1 * (1 - dist/100)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+
+</body>
+
+</html>

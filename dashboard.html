@@ -1,0 +1,578 @@
+    <!-- ===== SCRIPTS ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* [Existing styles...] */
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent-green: #00ff88;
+            --accent-blue: #00d4ff;
+            --primary-glow: rgba(0, 255, 136, 0.4);
+            --text-main: #f0f0f0;
+            --bg-dark: #0b192c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav-header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            z-index: 100;
+        }
+
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            padding: 10px 18px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover {
+            background: var(--accent-blue);
+            color: #0b192c;
+            transform: translateY(-3px);
+        }
+
+        /* ===== DASHBOARD LAYOUT ===== */
+        .dashboard {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            z-index: 10;
+        }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+
+        /* ===== CAMERA SECTION ===== */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 16/9;
+            margin-bottom: 20px;
+            border: 1px solid var(--accent-blue);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-blue);
+            box-shadow: 0 0 15px var(--accent-blue);
+            animation: scan 3s linear infinite;
+            z-index: 5;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+
+            50% {
+                top: 100%;
+            }
+
+            100% {
+                top: 0;
+            }
+        }
+
+        .detection-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 212, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 1px solid var(--accent-blue);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            display: none;
+            z-index: 10;
+        }
+
+        /* ===== METRICS PANEL ===== */
+        .metrics-panel h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            background: linear-gradient(to right, #fff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s;
+        }
+
+        .metric-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-blue);
+        }
+
+        .metric-info span {
+            display: block;
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-info b {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+        }
+
+        .progress-mini {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-blue);
+            width: 0%;
+            transition: 1s;
+        }
+
+        /* ===== TOAST SYSTEM ===== */
+        #toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: rgba(0, 229, 168, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--accent-green);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            animation: slideIn 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            box-shadow: 0 10px 30px rgba(0, 229, 168, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ===== CHART SECTION ===== */
+        .chart-container {
+            margin-top: 20px;
+            height: 200px;
+        }
+
+        /* ===== AI ADVISOR ===== */
+        .ai-advisor {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 212, 255, 0.05));
+            border-color: var(--accent-blue);
+            margin-top: 20px;
+        }
+
+        .ai-advisor h3 { color: var(--accent-blue); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 10px; }
+        #advice-text { font-style: italic; opacity: 0.9; line-height: 1.6; }
+
+        /* ===== BUTTONS ===== */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-capture {
+            flex: 1;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            background: var(--accent-blue);
+            color: #0b192c;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-capture:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--accent-blue);
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-blue);
+            color: #0b192c;
+            border-color: var(--accent-blue);
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast-container"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="nav-header">
+        <a href="recycling_tips.html" class="nav-link">🏠 Tips</a>
+        <a href="dashboard.html" class="nav-link" style="background: var(--accent-blue); color: #0b192c;">🚀 Smart Dashboard</a>
+        <a href="carbon_calculator.html" class="nav-link">🌍 Carbon</a>
+        <a href="water_saved.html" class="nav-link">💧 Water</a>
+        <a href="trees_saved.html" class="nav-link">🌳 Trees</a>
+    </div>
+
+    <div class="dashboard">
+        <!-- Main Panel: Vision -->
+        <div>
+            <div class="glass-panel">
+                <h2 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <span>👁️</span> Real-Time Detection
+                </h2>
+                <div class="camera-container">
+                    <video id="video" autoplay playsinline></video>
+                    <div class="scanning-line"></div>
+                    <div id="detection-msg" class="detection-overlay">Detecting...</div>
+                    <canvas id="capture-canvas" style="display: none;"></canvas>
+                </div>
+                <div class="controls">
+                    <button class="btn-capture" onclick="detectWaste()">🚀 Analyze Item</button>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h2 style="font-size: 1.2rem; margin-bottom: 15px;">📊 Material Trend </h2>
+                <div class="chart-container">
+                    <canvas id="materialChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Global Impact -->
+        <div>
+            <div class="glass-panel metrics-panel">
+                <h2>🌍 Global Impact</h2>
+
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span>Clean Water Saved</span>
+                        <b id="val-water">0 L</b>
+                    </div>
+                    <div class="progress-mini">
+                        <div id="bar-water" class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span>Ecosystem Carbon Reduction</span>
+                        <b id="val-carbon">0.00 kg</b>
+                    </div>
+                    <div class="progress-mini">
+                        <div id="bar-carbon" class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span>Forest Coverage Preserved</span>
+                        <b id="val-trees">0.00 trees</b>
+                    </div>
+                    <div class="progress-mini">
+                        <div id="bar-trees" class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span>Total Items Diverted</span>
+                        <b id="val-count">0</b>
+                    </div>
+                    <div style="font-size: 1.5rem;">♻️</div>
+                </div>
+
+                <div class="filters" style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="filter-btn active" onclick="setFilter('today')">Today</button>
+                    <button class="filter-btn" onclick="setFilter('total')">All Time</button>
+                </div>
+            </div>
+
+            <div class="glass-panel ai-advisor">
+                <h3>🧠 AI Sustainability Mentor</h3>
+                <p id="advice-text">Analyzing your performance... standby.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:3000/api";
+        let currentFilter = 'today';
+        let chartInstance = null;
+
+        // Camera Setup
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('capture-canvas');
+        const overlay = document.getElementById('detection-msg');
+
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Camera error:", err);
+                overlay.innerText = "Camera Access Required";
+                overlay.style.display = "block";
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        async function detectWaste() {
+            overlay.innerText = "Analyzing...";
+            overlay.style.display = "block";
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const base64 = canvas.toDataURL('image/jpeg');
+
+            try {
+                const detectRes = await fetch(`${API_BASE}/detect`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: base64 })
+                });
+                const { type } = await detectRes.json();
+
+                if (type === 'unknown') {
+                    overlay.innerText = "❌ Unknown material";
+                    setTimeout(() => overlay.style.display = "none", 2000);
+                    return;
+                }
+
+                overlay.innerText = `✅ Detected: ${type}`;
+                
+                await fetch(`${API_BASE}/recycle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type })
+                });
+
+                showToast(`Elite Action! ${type} logged with zero latency.`);
+                updateMetrics();
+                updateAdvice();
+                setTimeout(() => overlay.style.display = "none", 3000);
+
+            } catch (err) {
+                console.error("Analysis error:", err);
+                overlay.innerText = "⚠️ Connection Failed";
+                showToast("System Link Severed. Run server.js", "error");
+            }
+        }
+
+        function initChart(data) {
+            const ctx = document.getElementById('materialChart').getContext('2d');
+            const config = {
+                type: 'doughnut',
+                data: {
+                    labels: ['Plastic', 'Paper', 'Metal', 'Organic'],
+                    datasets: [{
+                        data: [data.plastic, data.paper, data.metal, data.organic],
+                        backgroundColor: ['#00d4ff', '#00ff88', '#ffcc00', '#ff4d4d'],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#fff', font: { family: 'Segoe UI' } } }
+                    },
+                    cutout: '70%'
+                }
+            };
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, config);
+        }
+
+        async function updateMetrics() {
+            try {
+                const res = await fetch(`${API_BASE}/impact`);
+                const data = await res.json();
+                const d = data[currentFilter];
+
+                document.getElementById('val-water').innerText = `${d.water} L`;
+                document.getElementById('val-carbon').innerText = `${d.carbon.toFixed(2)} kg`;
+                document.getElementById('val-trees').innerText = `${d.trees.toFixed(2)} trees`;
+                document.getElementById('val-count').innerText = d.count;
+
+                document.getElementById('bar-water').style.width = Math.min((d.water / 500) * 100, 100) + "%";
+                document.getElementById('bar-carbon').style.width = Math.min((d.carbon / 50) * 100, 100) + "%";
+                document.getElementById('bar-trees').style.width = Math.min((d.trees / 5) * 100, 100) + "%";
+
+                initChart(d);
+            } catch (err) {
+                console.warn("Backend Sync Error.");
+            }
+        }
+
+        async function updateAdvice() {
+            try {
+                const res = await fetch(`${API_BASE}/advice`);
+                const { advice } = await res.json();
+                document.getElementById('advice-text').innerText = advice;
+            } catch (e) {}
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            updateMetrics();
+        }
+
+        function initParticles() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let w, h;
+            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+            window.onresize = resize;
+            resize();
+            class P {
+                constructor() { this.x = Math.random() * w; this.y = Math.random() * h; this.s = Math.random() * 2; this.vx = Math.random() - 0.5; this.vy = Math.random() - 0.5; }
+                u() { this.x += this.vx; this.y += this.vy; if (this.x > w) this.x = 0; if (this.y > h) this.y = 0; }
+                d() { ctx.fillStyle = "rgba(0, 212, 255, 0.3)"; ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI * 2); ctx.fill(); }
+            }
+            for (let i = 0; i < 80; i++) particles.push(new P());
+            function loop() { ctx.clearRect(0, 0, w, h); particles.forEach(p => { p.u(); p.d(); }); requestAnimationFrame(loop); }
+            loop();
+        }
+
+        window.onload = () => {
+            initCamera();
+            initParticles();
+            updateMetrics();
+            updateAdvice();
+            setInterval(updateMetrics, 10000);
+        };
+    </script>
+</body>
+
+</html>
+     };
+    </script>
+</body>
+
+</html>

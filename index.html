@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+`
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuddhi | Home</title>
+    <link rel="stylesheet" href="landing-style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <!-- Abstract Background Elements -->
+    <div class="bg-blur top-left"></div>
+    <div class="bg-blur bottom-right"></div>
+
+    <!-- Smart Navbar -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-leaf logo-icon"></i>
+                <span>Shuddhi</span>
+            </div>
+            <div class="lang-selector-wrapper">
+                <i class="fas fa-globe"></i>
+                <select id="language-selector" onchange="setLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                </select>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" data-i18n="nav_home">Home</a></li>
+                <li><a href="#how-it-works" data-i18n="nav_how_it_works">How It Works</a></li>
+                <li><a href="#rewards" data-i18n="nav_rewards">Rewards</a></li>
+            </ul>
+            <a href="login.html" class="nav-login-btn">
+                <span data-i18n="nav_start_earning">Start Earning <i class="fas fa-arrow-right"></i></span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content reveal fade-up">
+            <div class="badge">
+                <i class="fas fa-star"></i> #1 Smart Bin System
+            </div>
+            <h1 id="hero-headline" data-i18n="hero_headline">Recycle. Earn. <span class="highlight">Thrive.</span></h1>
+            <p data-i18n="hero_subheadline">Join the green revolution. Dispose of your waste responsibly in our smart bins and earn Shuddhi for
+                real-world rewards.</p>
+            <div class="hero-cta">
+                <a href="login.html" class="btn-primary" data-i18n="btn_get_started">
+                    Get Started <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#how-it-works" class="btn-secondary" data-i18n="btn_learn_more">
+                    Learn More
+                </a>
+            </div>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <h3>1M+</h3>
+                    <p data-i18n="stat_items_recycled">Items Recycled</p>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <h3>50K+</h3>
+                    <p data-i18n="stat_active_users">Active Users</p>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <h3>100+</h3>
+                    <p data-i18n="stat_reward_partners">Reward Partners</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="features-section">
+        <div class="section-header reveal fade-up">
+            <h2 data-i18n="how_it_works_title">How It Works</h2>
+            <p data-i18n="how_it_works_subtitle">Three simple steps to make a difference and get rewarded.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card reveal slide-left">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h3 data-i18n="step_1_title">1. Scan & Unlock</h3>
+                <p data-i18n="step_1_desc">Use your Shuddhi app to scan the QR code on any of our smart bins to unlock the deposit door
+                    securely.</p>
+            </div>
+
+            <div class="feature-card reveal fade-up" style="transition-delay: 0.2s;">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-recycle"></i>
+                </div>
+                <h3 data-i18n="step_2_title">2. Deposit Waste</h3>
+                <p data-i18n="step_2_desc">Drop your recyclables in. Our AI-powered sensors automatically sort and calculate the environmental
+                    impact of your deposit.</p>
+            </div>
+
+            <div class="feature-card reveal slide-right" style="transition-delay: 0.4s;">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <h3 data-i18n="step_3_title">3. Earn Points</h3>
+                <p data-i18n="step_3_desc">Points are instantly credited to your account. Redeem them for discounts, gift cards, or donate to
+                    green initiatives.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="bottom-cta reveal fade-up">
+        <div class="cta-card">
+            <div class="cta-content">
+                <h2 data-i18n="cta_title">Ready to turn trash into treasure?</h2>
+                <p data-i18n="cta_desc">Create your account today and get 50 bonus Shuddhi on your first deposit.</p>
+            </div>
+            <a href="login.html" class="btn-primary large" data-i18n="btn_join_now">
+                Join Now <i class="fas fa-user-plus"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="logo">
+                <i class="fas fa-leaf logo-icon"></i> Shuddhi
+            </div>
+            <p data-i18n="footer_rights">&copy; 2026 Shuddhi Systems. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+    <script src="config.js"></script>
+    <script src="landing-script.js"></script>
+</body>
+
+</html>

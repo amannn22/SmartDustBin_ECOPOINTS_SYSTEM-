@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuddhi | User Dashboard</title>
+    <!-- Aesthetic Font from Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard-style.css">
+    
+    <!-- TensorFlow.js and Teachable Machine Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="config.js"></script>
+    <!-- Leaflet Maps API -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+</head>
+<body class="dashboard-body dark-mode">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar light-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-wrapper">
+                <i class="fas fa-leaf logo-icon"></i>
+                <span class="logo-text">Shuddhi</span>
+            </div>
+        </div>
+        
+        <ul class="nav-links" id="nav-links">
+            <li class="nav-section-title">MAIN</li>
+            <li class="nav-item active" data-view="overview" title="Dashboard">
+                <i class="fas fa-home"></i>
+                <span class="nav-text" data-i18n="dash_title">Dashboard</span>
+            </li>
+            <li class="nav-item" data-view="ai-scanner" title="AI Scanner">
+                <i class="fas fa-camera"></i>
+                <span class="nav-text" data-i18n="nav_ai_scanner">AI Scanner</span>
+            </li>
+            <li class="nav-item" data-view="qr-scanner" title="Bin QR Scanner">
+                <i class="fas fa-qrcode"></i>
+                <span class="nav-text" data-i18n="nav_qr_scanner">Bin QR Scanner</span>
+            </li>
+            <li class="nav-item" data-view="smart-map" title="Nearby Bins">
+                <i class="fas fa-map-marked-alt"></i>
+                <span class="nav-text" data-i18n="nav_nearby_bins">Nearby Bins</span>
+            </li>
+            <li class="nav-item" data-view="marketplace" title="Coupons">
+                <i class="fas fa-store"></i>
+                <span class="nav-text" data-i18n="nav_marketplace">Coupons & Store</span>
+            </li>
+            
+            <li class="nav-section-title mt-4">COMMUNITY</li>
+            <li class="nav-item" data-view="challenges" title="Community Hub">
+                <i class="fas fa-users"></i>
+                <span class="nav-text" data-i18n="nav_community">Community Hub</span>
+            </li>
+            <li class="nav-item" data-view="leaderboard" title="Leaderboard">
+                <i class="fas fa-crown"></i>
+                <span class="nav-text" data-i18n="nav_leaderboard">Leaderboard</span>
+            </li>
+            <li class="nav-item" data-view="intelligence" title="Eco Insights">
+                <i class="fas fa-chart-pie"></i>
+                <span class="nav-text" data-i18n="nav_insights">Eco Insights</span>
+            </li>
+            
+            <li class="nav-section-title mt-4">ACCOUNT</li>
+            <li class="nav-item" data-view="history" title="History">
+                <i class="fas fa-history"></i>
+                <span class="nav-text" data-i18n="nav_history">History</span>
+            </li>
+            <li class="nav-item" data-view="settings" title="Settings">
+                <i class="fas fa-cog"></i>
+                <span class="nav-text" data-i18n="nav_settings">Settings</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="theme-toggle-wrapper mb-3">
+                <button class="theme-btn hover-lift" id="theme-toggle">
+                    <i class="fas fa-moon"></i> <span class="nav-text" data-i18n="nav_dark_mode">Dark Mode</span>
+                </button>
+            </div>
+            <li class="nav-item logout-item" id="logout-btn" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="nav-text" data-i18n="nav_logout">Logout</span>
+            </li>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="main-content">
+        
+        <!-- ==============================================
+             1. USER WELCOME HEADER
+             ============================================== -->
+        <header class="top-header light-header">
+            <div class="header-left">
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <!-- Dashboard Title -->
+                <h2 class="view-title" data-i18n="dash_title">Dashboard</h2>
+            </div>
+            
+            <div class="header-right">
+                <div class="lang-selector-wrapper">
+                    <i class="fas fa-globe"></i>
+                    <select id="language-selector" onchange="setLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                    </select>
+                </div>
+                <!-- Dynamic Shuddhi Badge -->
+                <div class="points-badge pulse-hover">
+                    <i class="fas fa-coins text-gold"></i>
+                    <span id="header-points">2,540</span> pts
+                </div>
+                
+                <div class="notification-wrapper">
+                    <div class="notification-icon hover-bump" id="notif-icon">
+                        <i class="far fa-bell"></i>
+                        <span class="badge" id="notif-badge">0</span>
+                    </div>
+                    <!-- Notification Dropdown Dashboard -->
+                    <div class="notif-dropdown" id="notif-dropdown">
+                        <div class="notif-header">
+                            <h3>Notifications</h3>
+                            <span class="badge" id="notif-count-badge">0 New</span>
+                        </div>
+                        
+                        <!-- 2x2 Square Grid for Stats -->
+                        <div class="notif-grid">
+                            <div class="notif-square-item">
+                                <i class="fas fa-bolt"></i>
+                                <span id="notif-stat-1-label">Activity</span>
+                                <strong id="notif-stat-1-val">0</strong>
+                            </div>
+                            <div class="notif-square-item">
+                                <i class="fas fa-chart-line"></i>
+                                <span id="notif-stat-2-label">Today</span>
+                                <strong id="notif-stat-2-val">0 pts</strong>
+                            </div>
+                            <div class="notif-square-item">
+                                <i class="fas fa-fire"></i>
+                                <span id="notif-stat-3-label">Streak</span>
+                                <strong id="notif-stat-3-val">0 Days</strong>
+                            </div>
+                            <div class="notif-square-item">
+                                <i class="fas fa-trophy"></i>
+                                <span id="notif-stat-4-label">Rank</span>
+                                <strong id="notif-stat-4-val">#0</strong>
+                            </div>
+                        </div>
+
+                        <div class="notif-list-title">Recent Updates</div>
+                        <div class="notif-list" id="notif-list">
+                            <!-- JS will populate this -->
+                            <div class="notif-item">
+                                <div class="notif-item-icon bg-blue-light"><i class="fas fa-info-circle text-blue"></i></div>
+                                <div class="notif-item-content">
+                                    <h5>Welcome Back!</h5>
+                                    <p>Ready to save the planet today?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-profile hover-bump">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4caf50&color=fff&rounded=true" alt="Profile" id="user-avatar">
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Section -->
+        <div class="content-wrapper" id="content-wrapper">
+            
+            <!-- OVERVIEW VIEW (The New Redesign) -->
+            <div class="view-section active fade-in" id="view-overview">
+                
+                <!-- Welcome Message section in content body -->
+                <div class="greeting-section mb-4">
+                    <h1 class="welcome-heading greeting-typography"><span id="typed-greeting"></span><span class="type-cursor">|</span></h1>
+                    <p class="text-muted" style="font-size: 1.05rem; margin-top: 5px;">Here is your eco-footprint summary for today.</p>
+                </div>
+
+                <!-- ==============================================
+                     2. USER STATS SECTION
+                     ============================================== -->
+                <section class="mb-5">
+                    <h3 class="section-title">Your Stats</h3>
+                    <div class="stats-grid-3">
+                        <div class="stat-card card-green scale-hover">
+                            <div class="stat-icon"><i class="fas fa-star"></i></div>
+                            <div class="stat-data">
+                                <h2 id="stat-total-points">2,540</h2>
+                                <span data-i18n="stat_total_points">Total Points</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-blue scale-hover">
+                            <div class="stat-icon"><i class="fas fa-qrcode"></i></div>
+                            <div class="stat-data">
+                                <h2 id="stat-qr-scans">12</h2>
+                                <span data-i18n="stat_qr_scans">QR Scans</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-orange scale-hover">
+                            <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+                            <div class="stat-data">
+                                <h2 id="stat-coupons">3</h2>
+                                <span data-i18n="stat_coupons_used">Coupons Used</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- REFERRAL PROGRAM SECTION -->
+                <section class="mb-5">
+                    <div class="glass-card card-purple p-4 d-flex justify-content-between align-items-center scale-hover">
+                        <div>
+                            <h3 style="margin:0; color: white;" data-i18n="referral_title"><i class="fas fa-user-friends"></i> Referral Program</h3>
+                            <p style="margin:5px 0 0; opacity: 0.9;" data-i18n="referral_desc">Invite friends and earn 50pts each!</p>
+                        </div>
+                        <div class="referral-box" style="background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 12px; border: 1px dashed white;">
+                            <span style="font-size: 0.8rem; display: block; opacity: 0.8;">Your Code:</span>
+                            <span id="dashboard-referral-code" style="font-weight: 800; font-size: 1.2rem; letter-spacing: 2px;">LOADING...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dashboard-grid-2 mb-5">
+                    <!-- ==============================================
+                         3. QUICK ACTIONS PANEL
+                         ============================================== -->
+                    <section class="panel-section">
+                        <div class="panel-header">
+                            <h3 class="section-title mb-0" data-i18n="quick_actions">Quick Actions</h3>
+                        </div>
+                        <div class="panel-body glass-card ambient-float">
+                            <div class="action-list">
+                                <button class="action-item hover-lift" onclick="switchView('qr-scanner')">
+                                    <div class="action-icon bg-green-light"><i class="fas fa-qrcode text-green"></i></div>
+                                    <div class="action-text" data-i18n="action_scan_bin">Scan Bin QR</div>
+                                    <i class="fas fa-chevron-right action-arrow"></i>
+                                </button>
+                                <button class="action-item hover-lift" onclick="switchView('marketplace')">
+                                    <div class="action-icon bg-blue-light"><i class="fas fa-tags text-blue"></i></div>
+                                    <div class="action-text" data-i18n="action_view_coupons">View Coupons</div>
+                                    <i class="fas fa-chevron-right action-arrow"></i>
+                                </button>
+                                <button class="action-item hover-lift" onclick="alert('Support ticketing system coming soon!')">
+                                    <div class="action-icon bg-purple-light"><i class="fas fa-headset text-purple"></i></div>
+                                    <div class="action-text" data-i18n="action_contact_us">Contact Us</div>
+                                    <i class="fas fa-chevron-right action-arrow"></i>
+                                </button>
+                                <button class="action-item hover-lift" onclick="switchView('ai-scanner')">
+                                    <div class="action-icon bg-orange-light"><i class="fas fa-qrcode text-orange"></i></div>
+                                    <div class="action-text" data-i18n="action_demo_qr">Demo QR</div>
+                                    <i class="fas fa-chevron-right action-arrow"></i>
+                                </button>
+                                <button class="action-item hover-lift" onclick="switchView('history')">
+                                    <div class="action-icon bg-teal-light"><i class="fas fa-history text-teal"></i></div>
+                                    <div class="action-text" data-i18n="action_view_history">View History</div>
+                                    <i class="fas fa-chevron-right action-arrow"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==============================================
+                         6. RECENT ACTIVITY PANEL
+                         ============================================== -->
+                    <section class="panel-section">
+                        <div class="panel-header">
+                            <h3 class="section-title mb-0" data-i18n="recent_activity">Recent Activity</h3>
+                            <button class="btn-text btn-sm" onclick="switchView('history')" data-i18n="btn_view_all">View All</button>
+                        </div>
+                        <div class="panel-body glass-card p-0 ambient-float" style="animation-delay: 1.5s;">
+                            <div class="activity-feed" id="activity-feed">
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-green-light"><i class="fas fa-gift text-green"></i></div>
+                                    <div class="activity-details">
+                                        <h4>Welcome bonus for registering</h4>
+                                        <p class="timestamp">13/03/2026 11:55</p>
+                                    </div>
+                                    <div class="activity-points text-green font-weight-bold">+100 Points</div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-blue-light"><i class="fas fa-qrcode text-blue"></i></div>
+                                    <div class="activity-details">
+                                        <h4>QR scan completed</h4>
+                                        <p class="timestamp">12/03/2026 14:30</p>
+                                    </div>
+                                    <div class="activity-points text-green font-weight-bold">+20 Points</div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-orange-light"><i class="fas fa-ticket-alt text-orange"></i></div>
+                                    <div class="activity-details">
+                                        <h4>Coupon redeemed</h4>
+                                        <p class="timestamp">10/03/2026 09:15</p>
+                                    </div>
+                                    <div class="activity-points text-red font-weight-bold">-500 Points</div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-blue-light"><i class="fas fa-qrcode text-blue"></i></div>
+                                    <div class="activity-details">
+                                        <h4>QR scan completed</h4>
+                                        <p class="timestamp">09/03/2026 18:20</p>
+                                    </div>
+                                    <div class="activity-points text-green font-weight-bold">+15 Points</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="dashboard-grid-2 mb-5">
+                    <!-- ==============================================
+                         5. ECO IMPACT PANEL
+                         ============================================== -->
+                    <section class="panel-section">
+                        <div class="panel-header">
+                            <h3 class="section-title mb-0" data-i18n="eco_impact">Eco Impact</h3>
+                        </div>
+                        <div class="panel-body grid-2-col">
+                            <div class="feature-box glass-box hover-float" onclick="window.location.href='recycling_tips.html'">
+                                <div class="box-icon bg-yellow-light"><i class="fas fa-lightbulb text-yellow"></i></div>
+                                <div class="box-text">
+                                    <h4 data-i18n="impact_tips">Recycling Tips</h4>
+                                    <p data-i18n="step_3_desc">Learn better habits</p>
+                                </div>
+                            </div>
+                            <div class="feature-box glass-box hover-float" onclick="window.location.href='trees_saved.html'">
+                                <div class="box-icon bg-green-light"><i class="fas fa-tree text-green"></i></div>
+                                <div class="box-text">
+                                    <h4 id="impact-trees">3.2</h4>
+                                    <p data-i18n="impact_trees">Trees Saved</p>
+                                </div>
+                            </div>
+                            <div class="feature-box glass-box hover-float" onclick="window.location.href='water_saved.html'">
+                                <div class="box-icon bg-blue-light"><i class="fas fa-tint text-blue"></i></div>
+                                <div class="box-text">
+                                    <h4 id="impact-water">450L</h4>
+                                    <p data-i18n="impact_water">Water Saved (L)</p>
+                                </div>
+                            </div>
+                            <div class="feature-box glass-box hover-float" onclick="window.location.href='carbon_calculator.html'">
+                                <div class="box-icon bg-purple-light"><i class="fas fa-smog text-purple"></i></div>
+                                <div class="box-text">
+                                    <h4 data-i18n="impact_carbon">Carbon Calculator</h4>
+                                    <p data-i18n="feat_community_desc">Track emissions</p>
+                                </div>
+                            </div>
+                            <div class="feature-box glass-box hover-float" onclick="alert('Smart Bins reduce landfill waste footprint by 80% and optimize collections!')" style="grid-column: span 2;">
+                                <div class="box-icon bg-teal-light"><i class="fas fa-shield-alt text-teal"></i></div>
+                                <div class="box-text">
+                                    <h4 data-i18n="impact_advantages">Smart Bin Advantages</h4>
+                                    <p data-i18n="impact_why">Why it matters</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <!-- ==============================================
+                         4. MORE FEATURES PANEL
+                         ============================================== -->
+                    <section class="panel-section">
+                        <div class="panel-header">
+                            <h3 class="section-title mb-0" data-i18n="more_features">More Features</h3>
+                        </div>
+                        <div class="panel-body d-flex flex-column gap-3">
+                            <button class="feature-banner-card card-purple hover-lift" onclick="switchView('leaderboard')">
+                                <div class="f-card-content">
+                                    <h4 data-i18n="nav_leaderboard">Leaderboard</h4>
+                                    <p data-i18n="feat_leaderboard_desc">See where you rank globally!</p>
+                                </div>
+                                <i class="fas fa-crown floating-icon"></i>
+                            </button>
+                            <button class="feature-banner-card card-orange hover-lift" onclick="switchView('challenges')">
+                                <div class="f-card-content">
+                                    <h4 data-i18n="nav_community">Community Hub</h4>
+                                    <p data-i18n="feat_community_desc">Gamified recycling goals.</p>
+                                </div>
+                                <i class="fas fa-users floating-icon"></i>
+                            </button>
+                            <button class="feature-banner-card card-teal hover-lift">
+                                <div class="f-card-content">
+                                    <h4 data-i18n="feat_devs">Meet the Developers</h4>
+                                    <p data-i18n="feat_team">Team TITANS 2025</p>
+                                </div>
+                                <i class="fas fa-code floating-icon"></i>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+            </div> <!-- End Overview View -->
+
+            <!-- OTHER VIEWS (Scanner, Maps, Market, etc as built before but adapting to white theme) -->
+            <!-- AI SCANNER VIEW -->
+            <div class="view-section fade-in" id="view-ai-scanner" style="display: none;">
+                <div class="view-header-flex">
+                    <h2 class="view-header-title"><i class="fas fa-camera text-primary"></i> Detect Waste</h2>
+                    <p class="text-muted">Point your camera at a waste item to instantly classify it.</p>
+                </div>
+                
+                <div class="scanner-layout">
+                    <!-- Scanner Box -->
+                    <div class="scanner-aesthetic-box glass-box">
+                        <div class="scanner-display-area" id="scanner-container">
+                            <div class="scan-frame-corners top-left"></div>
+                            <div class="scan-frame-corners top-right"></div>
+                            <div class="scan-frame-corners bottom-left"></div>
+                            <div class="scan-frame-corners bottom-right"></div>
+                            
+                            <!-- Webcam Container for TM -->
+                            <div id="webcam-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: absolute; z-index: 2;"></div>
+
+                            <!-- Static Camera Icon (Shown before init) -->
+                            <div class="camera-idle-state" id="camera-idle">
+                                <i class="fas fa-expand text-muted"></i>
+                            </div>
+
+                            <!-- Animated Laser -->
+                            <div class="aesthetic-laser" id="scanner-laser" style="display: none; z-index: 10;"></div>
+                            
+                            <!-- Pulsing Ring generated via JS -->
+                            <div class="pulse-ring-container" id="pulse-ring" style="display: none; z-index: 5;">
+                                <div class="ring r1"></div>
+                                <div class="ring r2"></div>
+                                <div class="ring r3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Minimal Controls -->
+                        <div class="scanner-controls mt-4">
+                            <button class="btn-scan-action hover-lift" id="start-scan-btn">
+                                <i class="fas fa-fingerprint"></i> <span id="scan-btn-text">Initiate Scan</span>
+                            </button>
+                            <div class="scan-result-text mt-3" id="scan-status-text">Ready to scan...</div>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel (Shown after scan) -->
+                    <div class="scan-result-panel glass-box" id="scan-result-panel" style="opacity: 0.5;">
+                        <h3 class="mb-3">AI Analysis Result</h3>
+                        
+                        <div id="label-container" style="display: none;"></div> <!-- Hidden raw TM output -->
+                        
+                        <div class="result-data-row">
+                            <span class="text-muted">Detected Material:</span>
+                            <span class="font-weight-bold" id="res-material">--</span>
+                        </div>
+                        <div class="result-data-row mt-3">
+                            <span class="text-muted">Confidence:</span>
+                            <span class="font-weight-bold text-green" id="res-confidence">--</span>
+                        </div>
+                        <div class="result-data-row mt-3">
+                            <span class="text-muted">Suggested Action:</span>
+                            <span class="font-weight-bold" id="res-bin">--</span>
+                        </div>
+                        
+                        <div class="reward-box bg-green-light mt-4">
+                            <i class="fas fa-coins text-gold" style="font-size: 1.5rem;"></i>
+                            <div style="margin-left: 15px;">
+                                <p class="mb-0 text-muted" style="font-size: 0.85rem;">Reward Earned</p>
+                                <h3 class="text-green mb-0" id="res-points">+-- pts</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIN QR SCANNER VIEW (New V3.4) -->
+            <div class="view-section fade-in" id="view-qr-scanner" style="display: none;">
+                <div class="view-header-flex">
+                    <h2 class="view-header-title"><i class="fas fa-qrcode text-green"></i> Scan Bin QR</h2>
+                    <p class="text-muted">Align the QR code on the Smart Bin's display within the frame to claim your deposit points.</p>
+                </div>
+                
+                <div class="scanner-layout">
+                    <!-- Scanner Box -->
+                    <div class="scanner-aesthetic-box glass-box">
+                        <div class="scanner-display-area" id="qr-container" style="border-radius: 20px; aspect-ratio: 1/1; max-height: 350px;">
+                            <div class="scan-frame-corners top-left"></div>
+                            <div class="scan-frame-corners top-right"></div>
+                            <div class="scan-frame-corners bottom-left"></div>
+                            <div class="scan-frame-corners bottom-right"></div>
+                            
+                            <!-- Static Camera Icon -->
+                            <div class="camera-idle-state" id="qr-camera-idle">
+                                <i class="fas fa-qrcode text-muted"></i>
+                            </div>
+
+                            <!-- Animated Laser -->
+                            <div class="aesthetic-laser" id="qr-scanner-laser" style="display: none; background: var(--green); box-shadow: 0 0 15px 2px rgba(72,187,120,0.8);"></div>
+                        </div>
+
+                        <!-- Minimal Controls -->
+                        <div class="scanner-controls mt-4">
+                            <button class="btn-scan-action hover-lift" id="start-qr-scan-btn">
+                                <i class="fas fa-qrcode"></i> <span id="qr-scan-btn-text">Read Code</span>
+                            </button>
+                            <div class="scan-result-text mt-3" id="qr-scan-status-text">Ready to scan...</div>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel (Shown after scan) -->
+                    <div class="scan-result-panel glass-box" id="qr-scan-result-panel" style="opacity: 0.5;">
+                        <h3 class="mb-3">Deposit Verified</h3>
+                        
+                        <div class="result-data-row">
+                            <span class="text-muted">Bin Location:</span>
+                            <span class="font-weight-bold" id="qr-res-location">--</span>
+                        </div>
+                        <div class="result-data-row mt-3">
+                            <span class="text-muted">Waste Deposited:</span>
+                            <span class="font-weight-bold" id="qr-res-waste">--</span>
+                        </div>
+                        <div class="result-data-row mt-3">
+                            <span class="text-muted">Status:</span>
+                            <span class="font-weight-bold text-green"><i class="fas fa-check-circle"></i> Success</span>
+                        </div>
+                        
+                        <div class="reward-box bg-green-light mt-4">
+                            <i class="fas fa-coins text-gold" style="font-size: 1.5rem;"></i>
+                            <div style="margin-left: 15px;">
+                                <p class="mb-0 text-muted" style="font-size: 0.85rem;">Points Credited</p>
+                                <h3 class="text-green mb-0" id="qr-res-points">+-- pts</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SMART MAP VIEW (V4.2 - Dynamic with Directory) -->
+            <div class="view-section fade-in" id="view-smart-map" style="display: none;">
+                <div class="view-header-flex mb-3">
+                    <div>
+                        <h2 class="view-header-title mb-1"><i class="fas fa-map-marked-alt text-blue"></i> Nearby Smart Bins</h2>
+                        <p class="text-muted">Real-time status of recycling hubs in your area.</p>
+                    </div>
+                    <div class="map-actions">
+                        <button class="btn-primary btn-sm rounded-pill px-3" onclick="loadNearbyBins()">
+                            <i class="fas fa-sync-alt mr-1"></i> Refresh Bins
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="map-split-layout">
+                    <!-- Bin Directory Side-Panel -->
+                    <div class="bin-directory glass-box p-0">
+                        <div class="directory-header p-3 border-bottom">
+                            <h4 class="mb-0">Bin Directory</h4>
+                            <small class="text-muted" id="bin-count-label">Finding bins...</small>
+                        </div>
+                        <div class="bin-list-container" id="bin-list">
+                            <!-- JS will populate -->
+                            <div class="p-4 text-center">
+                                <i class="fas fa-spinner fa-spin text-blue mb-2"></i>
+                                <p class="text-muted small">Loading directory...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map Container -->
+                    <div class="map-main-container glass-box p-0" id="map-parent">
+                        <div id="map" style="height: 100%; width: 100%; border-radius: 16px;"></div>
+                        <!-- Connection Overlay -->
+                        <div class="map-overlay-info" id="map-status-overlay">
+                            <span class="status-dot pulse-green"></span> Connected to IoT Mesh
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARKETPLACE / COUPONS VIEW (V3.3 Redesign) -->
+            <div class="view-section fade-in" id="view-marketplace" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <h2 class="view-header-title mb-1"><i class="fas fa-store text-purple"></i> Rewards Hub</h2>
+                    <p class="text-muted">Redeem your Shuddhi for amazing sustainable products or local coupons!</p>
+                </div>
+                
+                <div class="dashboard-grid-2">
+                    <!-- ECO-SHOP SECTION -->
+                    <section class="marketplace-panel">
+                        <div class="panel-header mb-3">
+                            <h3 class="section-title mb-0"><i class="fas fa-leaf text-green"></i> Eco-Shop</h3>
+                            <button class="btn-text btn-sm">Filter</button>
+                        </div>
+                        <div class="product-grid-minimal">
+                            <!-- Shop Item 1 -->
+                            <div class="glass-box product-box hover-lift">
+                                <div class="product-box-img bg-green-light"><i class="fas fa-shopping-bag text-green"></i></div>
+                                <div class="product-box-info">
+                                    <h4>Bamboo Toothbrush Set</h4>
+                                    <p>100% Biodegradable</p>
+                                    <div class="product-box-action">
+                                        <span class="text-gradient font-weight-bold">800 pts</span>
+                                        <button class="btn-primary btn-sm rounded-pill"><i class="fas fa-cart-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Shop Item 2 -->
+                            <div class="glass-box product-box hover-lift">
+                                <div class="product-box-img bg-blue-light"><i class="fas fa-coffee text-blue"></i></div>
+                                <div class="product-box-info">
+                                    <h4>Reusable Steel Mug</h4>
+                                    <p>Keeps drinks hot for 6h</p>
+                                    <div class="product-box-action">
+                                        <span class="text-gradient font-weight-bold">1,500 pts</span>
+                                        <button class="btn-primary btn-sm rounded-pill"><i class="fas fa-cart-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Shop Item 3 -->
+                            <div class="glass-box product-box hover-lift">
+                                <div class="product-box-img bg-orange-light"><i class="fas fa-tshirt text-orange"></i></div>
+                                <div class="product-box-info">
+                                    <h4>Recycled Hemp Tote</h4>
+                                    <p>Durable grocery bag</p>
+                                    <div class="product-box-action">
+                                        <span class="text-gradient font-weight-bold">1,200 pts</span>
+                                        <button class="btn-primary btn-sm rounded-pill"><i class="fas fa-cart-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Shop Item 4 -->
+                            <div class="glass-box product-box hover-lift">
+                                <div class="product-box-img bg-yellow-light"><i class="fas fa-seedling text-yellow"></i></div>
+                                <div class="product-box-info">
+                                    <h4>Indoor Plant Kit</h4>
+                                    <p>Grow your own herbs</p>
+                                    <div class="product-box-action">
+                                        <span class="text-gradient font-weight-bold">3,000 pts</span>
+                                        <button class="btn-primary btn-sm rounded-pill"><i class="fas fa-cart-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- COUPONS SECTION (Reward Engine Integration) -->
+                    <section class="marketplace-panel">
+                        <div class="panel-header mb-3">
+                            <h3 class="section-title mb-0"><i class="fas fa-ticket-alt text-orange"></i> SmartBin Rewards</h3>
+                            <button class="btn-text btn-sm" id="refresh-rewards-btn"><i class="fas fa-sync-alt"></i> Refresh Deals</button>
+                        </div>
+                        <div id="reward-engine-status" class="text-muted mb-3" style="font-size: 0.85rem; display: none;">
+                            <i class="fas fa-magic text-purple"></i> AI Engine personalizing rewards based on your recycling behavior...
+                        </div>
+
+                        <div class="product-grid-minimal" id="dynamic-coupons-container">
+                            <!-- JS will populate this with AI-generated coupons -->
+                            <div class="glass-box p-5 text-center" style="grid-column: 1 / -1; width: 100%;">
+                                <i class="fas fa-circle-notch fa-spin text-orange" style="font-size: 2rem;"></i>
+                                <p class="mt-3 text-muted">SmartBin Engine generating personalized deals...</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- COMMUNITY HUB VIEW (V5.1 Expansion) -->
+            <div class="view-section fade-in" id="view-challenges" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <div>
+                        <h2 class="view-header-title mb-1"><i class="fas fa-users text-teal"></i> Community Hub</h2>
+                        <p class="text-muted">Join leagues, complete shared marathons, and track neighborhood impact.</p>
+                    </div>
+                </div>
+
+                <!-- High-Engagement Challenges (V5.1) -->
+                <div class="dashboard-grid-2 mb-4">
+                    <!-- 1. The "Clean Street" League -->
+                    <div class="glass-card p-4 border-teal shadow-glow">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="m-0"><i class="fas fa-road mr-2 text-teal"></i> Clean Street League</h4>
+                            <span class="badge badge-teal">30-DAY COMPETITION</span>
+                        </div>
+                        <div class="purity-score-indicator mb-3 text-center">
+                            <div class="text-muted small uppercase font-weight-bold">Neighborhood Purity Score</div>
+                            <h1 class="text-gradient" id="purity-score-val">88.5%</h1>
+                        </div>
+                        <div class="league-stats extra-small text-muted mb-3">
+                            <div class="mb-1"><i class="fas fa-bell text-orange mr-1"></i> <strong>Alert:</strong> Plastic detected in Organic Bins (Score -2%)</div>
+                            <div><i class="fas fa-trophy text-gold mr-1"></i> <strong>Current Leader:</strong> Block A (Golden Bin active)</div>
+                        </div>
+                        <button class="btn-outline-teal btn-block btn-sm rounded-pill" onclick="showLiveCommunityMap()"><i class="fas fa-map-marked-alt mr-2"></i>View Live Purity Map</button>
+                    </div>
+
+                    <!-- 4. The "Zero-Overflow" Week -->
+                    <div class="glass-card p-4 border-blue shadow-glow">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="m-0"><i class="fas fa-tint-slash mr-2 text-blue"></i> Zero-Overflow Week</h4>
+                            <span class="badge badge-blue">SHARED GOAL</span>
+                        </div>
+                        <div class="barometer-container mb-3">
+                            <div class="text-muted small uppercase text-center mb-1">Community Barometer</div>
+                            <div class="community-barometer" style="height: 15px; background: rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                                <div class="barometer-fill" id="shared-barometer-fill" style="width: 62%; height: 100%; background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);"></div>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted extra-small mt-1">
+                                <span>Current: 62%</span>
+                                <strong>Target: < 70%</strong>
+                            </div>
+                        </div>
+                        <div class="reward-status p-2 rounded bg-green-light-transparent mb-3">
+                            <p class="extra-small text-green mb-0 text-center"><i class="fas fa-tree mr-1"></i> Status: SAFE ZONE. Tree planting reward UNLOCKED!</p>
+                        </div>
+                        <button class="btn-outline-blue btn-block btn-sm rounded-pill" onclick="showWasteHacks()"><i class="fas fa-lightbulb mr-2"></i>Waste-Reduction Hacks</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid-2 mb-4">
+                     <!-- 2. The "Fill-to-Skill" Marathon -->
+                     <div class="glass-card p-4 border-gold shadow-glow">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="m-0"><i class="fas fa-compress-arrows-alt mr-2 text-gold"></i> Fill-to-Skill Marathon</h4>
+                            <span class="badge badge-gold">EFFICIENCY</span>
+                        </div>
+                        <div class="efficiency-display d-flex align-items-center justify-content-around py-2">
+                             <div class="text-center">
+                                <h2 class="mb-0" id="bin-efficiency-ratio">1.2</h2>
+                                <small class="text-muted uppercase" style="font-size:0.6rem;">kg/L Ratio</small>
+                             </div>
+                             <div class="text-center">
+                                <h4 class="mb-0 text-gold" id="compactor-bonus">+200</h4>
+                                <small class="text-muted uppercase" style="font-size:0.6rem;">Bonus Pts</small>
+                             </div>
+                        </div>
+                        <div class="crush-it-guide mt-3 p-3 border-dashed rounded text-center">
+                            <p class="extra-small text-muted mb-3"><i class="fas fa-info-circle text-gold mr-1"></i> <strong>Crush-it Tip:</strong> Flatten cardboard boxes to maximize weight-to-volume ratio.</p>
+                            <button class="btn-premium-outline-icon w-100" onclick="showCrushGuide()"><i class="fas fa-eye"></i> View Full Guide</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. The "Seasonal Sort" Sprint -->
+                    <div class="glass-card p-4 border-orange shadow-glow">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h4 class="m-0"><i class="fas fa-calendar-star mr-2 text-orange"></i> Seasonal Sort Sprint</h4>
+                            <span class="badge badge-orange">THEMED</span>
+                        </div>
+                        <div class="seasonal-badges d-flex justify-content-around py-3">
+                            <div class="limited-badge text-center">
+                                <div class="badge-icon-wrapper rounded-circle mb-1 mx-auto d-flex align-items-center justify-content-center" style="width:50px; height:50px; background: rgba(255,0,0,0.1);">
+                                    <i class="fas fa-gift text-red"></i>
+                                </div>
+                                <div class="extra-small text-muted">Eco-Santa</div>
+                            </div>
+                            <div class="limited-badge text-center">
+                                <div class="badge-icon-wrapper rounded-circle mb-1 mx-auto d-flex align-items-center justify-content-center" style="width:50px; height:50px; background: rgba(255,215,0,0.1);">
+                                    <i class="fas fa-sun text-gold"></i>
+                                </div>
+                                <div class="extra-small text-muted">Summer Savior</div>
+                            </div>
+                        </div>
+                        <p class="text-center extra-small text-muted mb-0"><strong>Current Focus:</strong> Aluminum can recovery (July Sprint).</p>
+                    </div>
+                </div>
+
+                <h3 class="section-title mb-3">Community Missions</h3>
+                <div class="mission-grid" id="community-missions-container">
+                    <!-- Mission 1 -->
+                    <div class="glass-box mission-card" data-mission="1">
+                        <div class="mission-icon bg-green-light"><i class="fas fa-layer-group text-green"></i></div>
+                        <div class="mission-info">
+                            <h4>Segregation Specialist</h4>
+                            <p>Correctly separate wet and dry waste 5 times.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 40%;"></div></div>
+                            <div class="mission-meta"><span>2/5 Done</span> <span class="text-gold">+500 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 2 -->
+                    <div class="glass-box mission-card" data-mission="2">
+                        <div class="mission-icon bg-blue-light"><i class="fas fa-microchip text-blue"></i></div>
+                        <div class="mission-info">
+                            <h4>IoT Early Adopter</h4>
+                            <p>Discover and use your first IoT-enabled bin.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 100%;"></div></div>
+                            <div class="mission-meta"><span>Completed</span> <span class="text-gold">+300 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 3 -->
+                    <div class="glass-box mission-card" data-mission="3">
+                        <div class="mission-icon bg-red-light"><i class="fas fa-shield-heart text-red"></i></div>
+                        <div class="mission-info">
+                            <h4>Bin Guardian</h4>
+                            <p>Ensure bin surroundings are clean after your scan.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>0/1 Done</span> <span class="text-gold">+200 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 4 -->
+                    <div class="glass-box mission-card" data-mission="4">
+                        <div class="mission-icon bg-purple-light"><i class="fas fa-bridge text-purple"></i></div>
+                        <div class="mission-info">
+                            <h4>Bridge the Gap</h4>
+                            <p>Invite a friend from a different town to EcoBin.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>0/1 Done</span> <span class="text-gold">+1000 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 5 -->
+                    <div class="glass-box mission-card" data-mission="5">
+                        <div class="mission-icon bg-orange-light"><i class="fas fa-seedling text-orange"></i></div>
+                        <div class="mission-info">
+                            <h4>Change Catalyst</h4>
+                            <p>Consistency: Scan for 5 consecutive days.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 60%;"></div></div>
+                            <div class="mission-meta"><span>3/5 Days</span> <span class="text-gold">+800 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 6 -->
+                    <div class="glass-box mission-card" data-mission="6">
+                        <div class="mission-icon bg-teal-light"><i class="fas fa-users text-teal"></i></div>
+                        <div class="mission-info">
+                            <h4>Community Champion</h4>
+                            <p>Participate in a local cleanup drive.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>Locked</span> <span class="text-gold">+1500 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 7 -->
+                    <div class="glass-box mission-card" data-mission="7">
+                        <div class="mission-icon bg-yellow-light"><i class="fas fa-graduation-cap text-yellow"></i></div>
+                        <div class="mission-info">
+                            <h4>Eco Educator</h4>
+                            <p>Read 3 recycling tips from the guide.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 33%;"></div></div>
+                            <div class="mission-meta"><span>1/3 Read</span> <span class="text-gold">+400 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 8 -->
+                    <div class="glass-box mission-card" data-mission="8">
+                        <div class="mission-icon bg-blue-light"><i class="fas fa-truck-pickup text-blue"></i></div>
+                        <div class="mission-info">
+                            <h4>Service Liaison</h4>
+                            <p>Trigger a municipal alert via Smart Bin.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>0/1 Done</span> <span class="text-gold">+600 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 9 -->
+                    <div class="glass-box mission-card" data-mission="9">
+                        <div class="mission-icon bg-purple-light"><i class="fas fa-mobile-screen text-purple"></i></div>
+                        <div class="mission-info">
+                            <h4>Inclusive Geek</h4>
+                            <p>Help a person above 60 use the Smart Bin.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>0/1 Done</span> <span class="text-gold">+1200 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 10 -->
+                    <div class="glass-box mission-card" data-mission="10">
+                        <div class="mission-icon bg-red-light"><i class="fas fa-eye text-red"></i></div>
+                        <div class="mission-info">
+                            <h4>Vandalism Vigilant</h4>
+                            <p>Verify bin condition during 3 scans.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 66%;"></div></div>
+                            <div class="mission-meta"><span>2/3 Done</span> <span class="text-gold">+500 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 11 -->
+                    <div class="glass-box mission-card" data-mission="11">
+                        <div class="mission-icon bg-green-light"><i class="fas fa-hand-holding-heart text-green"></i></div>
+                        <div class="mission-info">
+                            <h4>Habit Reformer</h4>
+                            <p>Switch from generic disposal to Smart Bin.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 100%;"></div></div>
+                            <div class="mission-meta"><span>Habit Verified</span> <span class="text-gold">+2000 pts</span></div>
+                        </div>
+                    </div>
+                    <!-- Mission 12 -->
+                    <div class="glass-box mission-card" data-mission="12">
+                        <div class="mission-icon bg-gold-light"><i class="fas fa-gift text-gold"></i></div>
+                        <div class="mission-info">
+                            <h4>Incentive Icon</h4>
+                            <p>Complete your first point redemption.</p>
+                            <div class="mission-progress-bar"><div class="fill" style="width: 0%;"></div></div>
+                            <div class="mission-meta"><span>Locked</span> <span class="text-gold">+1000 pts</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD VIEW -->
+            <div class="view-section fade-in" id="view-leaderboard" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <h2 class="view-header-title mb-1"><i class="fas fa-crown text-gold"></i> Global Leaderboard</h2>
+                    <p class="text-muted">See where you rank among top eco-warriors globally.</p>
+                </div>
+                <div class="glass-card p-4">
+                    <table class="leaderboard-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px 15px;">Rank</th>
+                                <th style="padding: 10px 15px;">Warrior</th>
+                                <th style="padding: 10px 15px; text-align: right;">Total Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded dynamically by dashboard-script.js -->
+                            <tr>
+                                <td colspan="3" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                    <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                                    <p>Loading global eco-warriors...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HISTORY VIEW -->
+            <div class="view-section fade-in" id="view-history" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <h2 class="view-header-title mb-1"><i class="fas fa-history text-teal"></i> Scan & Reward History</h2>
+                    <p class="text-muted">A full log of your waste deposits and coupon redemptions.</p>
+                </div>
+                <div class="glass-card p-0">
+                    <div class="activity-feed" id="full-history-feed">
+                        <div class="activity-item">
+                            <div class="activity-icon bg-green-light"><i class="fas fa-gift text-green"></i></div>
+                            <div class="activity-details">
+                                <h4>Welcome bonus for registering</h4>
+                                <p class="timestamp">13/03/2026 11:55</p>
+                            </div>
+                            <div class="activity-points text-green font-weight-bold">+100 Points</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon bg-blue-light"><i class="fas fa-qrcode text-blue"></i></div>
+                            <div class="activity-details">
+                                <h4>QR scan completed</h4>
+                                <p class="timestamp">12/03/2026 14:30</p>
+                            </div>
+                            <div class="activity-points text-green font-weight-bold">+20 Points</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon bg-orange-light"><i class="fas fa-ticket-alt text-orange"></i></div>
+                            <div class="activity-details">
+                                <h4>Coupon redeemed: Metro Ticket</h4>
+                                <p class="timestamp">10/03/2026 09:15</p>
+                            </div>
+                            <div class="activity-points text-red font-weight-bold">-500 Points</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon bg-blue-light"><i class="fas fa-qrcode text-blue"></i></div>
+                            <div class="activity-details">
+                                <h4>AI scan completed: Plastic Bottle</h4>
+                                <p class="timestamp">09/03/2026 18:20</p>
+                            </div>
+                            <div class="activity-points text-green font-weight-bold">+15 Points</div>
+                        </div>
+                        <div class="activity-item" style="text-align: center; justify-content: center; padding: 20px;">
+                            <button class="btn-text" style="font-size:1rem;">Load More Activity...</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS VIEW -->
+            <div class="view-section fade-in" id="view-settings" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <h2 class="view-header-title mb-1"><i class="fas fa-cog text-muted"></i> Account Settings</h2>
+                    <p class="text-muted">Manage your profile, preferences, and notifications.</p>
+                </div>
+                
+                <div class="dashboard-grid-2">
+                    <div class="glass-card p-4">
+                        <h3 class="mb-4">Profile Details</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div>
+                                <label class="text-muted" style="font-size: 0.85rem; font-weight: 600;">Display Name</label>
+                                <input type="text" id="settings-username" class="form-control" value="" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-dark); margin-top: 5px; font-family: inherit;">
+                            </div>
+                            <div>
+                                <label class="text-muted" style="font-size: 0.85rem; font-weight: 600;">Email Address</label>
+                                <input type="email" id="settings-email" class="form-control" value="" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-dark); margin-top: 5px; font-family: inherit;">
+                            </div>
+                            <button id="save-settings-btn" class="btn-primary mt-3" style="width: fit-content;">Save Changes</button>
+                            <div id="settings-status-msg" style="margin-top: 10px; font-size: 0.9rem;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card p-4">
+                        <h3 class="mb-4">Preferences</h3>
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div class="setting-row" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                                <div>
+                                    <h4 style="margin:0; font-size: 1rem;">Email Notifications</h4>
+                                    <p class="text-muted mb-0" style="font-size: 0.85rem;">Receive weekly reports and promo offers.</p>
+                                </div>
+                                <div id="toggle-email-notif" class="custom-toggle active" style="position: relative; display: inline-block; width: 44px; height: 24px; background: var(--primary); border-radius: 34px; cursor: pointer; transition: background 0.3s;">
+                                    <div class="toggle-knob" style="position: absolute; height: 18px; width: 18px; left: 23px; bottom: 3px; background-color: white; border-radius: 50%; transition: left 0.3s;"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                                <div>
+                                    <h4 style="margin:0; font-size: 1rem;">Location Services</h4>
+                                    <p class="text-muted mb-0" style="font-size: 0.85rem;">Allow auto-detection of nearby bins.</p>
+                                </div>
+                                <div id="toggle-location-services" class="custom-toggle active" style="position: relative; display: inline-block; width: 44px; height: 24px; background: var(--primary); border-radius: 34px; cursor: pointer; transition: background 0.3s;">
+                                    <div class="toggle-knob" style="position: absolute; height: 18px; width: 18px; left: 23px; bottom: 3px; background-color: white; border-radius: 50%; transition: left 0.3s;"></div>
+                                </div>
+                            </div>
+                            <div class="setting-row" style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h4 style="margin:0; font-size: 1rem;">Public Profile</h4>
+                                    <p class="text-muted mb-0" style="font-size: 0.85rem;">Show your stats on the leaderboard.</p>
+                                </div>
+                                <div id="toggle-public-profile" class="custom-toggle" style="position: relative; display: inline-block; width: 44px; height: 24px; background: var(--border-color); border-radius: 34px; cursor: pointer; transition: background 0.3s;">
+                                    <div class="toggle-knob" style="position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: left 0.3s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Section -->
+                <div class="glass-card p-4 mt-4">
+                    <h3 class="mb-4"><i class="fas fa-shield-alt text-blue"></i> Security</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px; max-width: 500px;">
+                        <div>
+                            <label class="text-muted" style="font-size: 0.85rem; font-weight: 600;">Current Password</label>
+                            <input type="password" id="settings-old-password" class="form-control" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-dark); margin-top: 5px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label class="text-muted" style="font-size: 0.85rem; font-weight: 600;">New Password</label>
+                            <input type="password" id="settings-new-password" class="form-control" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-dark); margin-top: 5px; font-family: inherit;">
+                        </div>
+                        <div>
+                            <label class="text-muted" style="font-size: 0.85rem; font-weight: 600;">Confirm New Password</label>
+                            <input type="password" id="settings-confirm-password" class="form-control" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-dark); margin-top: 5px; font-family: inherit;">
+                        </div>
+                        <button id="change-password-btn" class="btn-primary mt-3" style="width: fit-content;">Change Password</button>
+                        <div id="password-status-msg" style="margin-top: 10px; font-size: 0.9rem;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ECO INSIGHTS VIEW (V5.1 Formalization -> V5.2 Premium Polish) -->
+            <div class="view-section fade-in" id="view-intelligence" style="display: none;">
+                <div class="view-header-flex mb-4">
+                    <div>
+                        <h2 class="view-header-title mb-1"><i class="fas fa-chart-pie text-purple"></i> Eco Insights</h2>
+                        <p class="text-muted">In-depth environmental analytics and sustainability intelligence.</p>
+                    </div>
+                </div>
+
+                <div class="intelligence-grid-premium">
+                    <!-- Hero Stats: Score & Identity -->
+                    <div class="intel-card-premium glass-card p-4 border-purple shadow-glow-purple" style="grid-column: span 12;">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-4">
+                            <div class="d-flex align-items-center">
+                                <div class="intel-big-pill bg-purple-light mr-4"><i class="fas fa-leaf text-purple"></i></div>
+                                <div>
+                                    <h1 class="mb-0 text-gradient display-4" id="intel-total-points-hero">0 pts</h1>
+                                    <p class="text-muted mb-0">Sustainability Score: <span class="text-purple font-weight-bold" id="intel-score-display">--</span>/100</p>
+                                </div>
+                            </div>
+                            
+                            <div class="impact-rings-container d-flex gap-4">
+                                <div class="impact-ring-item">
+                                    <div class="circular-progress" id="co2-mini-progress" data-percent="65">
+                                        <div class="inner-circle"><h4 id="co2-mini-val">65%</h4></div>
+                                    </div>
+                                    <small class="text-muted uppercase font-weight-bold d-block text-center mt-2">Carbon</small>
+                                </div>
+                                <div class="impact-ring-item">
+                                    <div class="circular-progress" id="purity-mini-progress" data-percent="88">
+                                        <div class="inner-circle"><h4 id="purity-mini-val">88%</h4></div>
+                                    </div>
+                                    <small class="text-muted uppercase font-weight-bold d-block text-center mt-2">Purity</small>
+                                </div>
+                            </div>
+
+                            <div class="sustainability-meter-premium text-center">
+                                <div class="gauge-wrapper-v2 mb-1">
+                                    <div class="gauge-body">
+                                        <div class="gauge-fill" id="intel-score-gauge-v2" style="transform: rotate(0.45turn);"></div>
+                                        <div class="gauge-cover">
+                                            <h3 id="sustainability-percentage-v2">--%</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="text-muted uppercase font-weight-bold" style="font-size: 0.65rem;">Eco Performance Index</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Deep Analytics Modules -->
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Detailed Environmental Impact</h4>
+                            <i class="fas fa-leaf text-green"></i>
+                        </div>
+                        <div class="impact-grid-v55" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="impact-item-v55">
+                                <h2 class="mb-0" id="intel-co2-val-v2">-- kg</h2>
+                                <p class="text-muted extra-small uppercase font-weight-bold">CO₂ Avoided</p>
+                                <small class="text-green extra-small"><i class="fas fa-car-side"></i> 20km driven</small>
+                            </div>
+                            <div class="impact-item-v55">
+                                <h2 class="mb-0" id="intel-water-val-v2">-- L</h2>
+                                <p class="text-muted extra-small uppercase font-weight-bold">Water Saved</p>
+                                <small class="text-blue extra-small"><i class="fas fa-bath"></i> 3 showere</small>
+                            </div>
+                            <div class="impact-item-v55">
+                                <h2 class="mb-0" id="intel-energy-val-v2">-- kWh</h2>
+                                <p class="text-muted extra-small uppercase font-weight-bold">Energy Saved</p>
+                                <small class="text-yellow extra-small"><i class="fas fa-lightbulb"></i> 48 hrs light</small>
+                            </div>
+                            <div class="impact-item-v55">
+                                <h2 class="mb-0" id="intel-trees-val-v2">--</h2>
+                                <p class="text-muted extra-small uppercase font-weight-bold">Trees Equivalent</p>
+                                <small class="text-teal extra-small"><i class="fas fa-tree"></i> 0.2 saplings</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Waste Composition Analysis</h4>
+                            <i class="fas fa-chart-pie text-pink"></i>
+                        </div>
+                        <div style="height: 200px; position: relative;"><canvas id="recyclingBreakdownChartV2"></canvas></div>
+                    </div>
+
+                    <!-- Row 3: Behavior & Regional -->
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Recycling Behavior Analysis</h4>
+                            <i class="fas fa-brain text-purple"></i>
+                        </div>
+                        <div class="behavior-stats-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="behavior-item p-3 glass-box-inner rounded">
+                                <small class="text-muted d-block mb-1">Peak Activity</small>
+                                <h4 id="intel-peak-hour">--:00</h4>
+                                <p class="extra-small text-muted mb-0">Most active hour</p>
+                            </div>
+                            <div class="behavior-item p-3 glass-box-inner rounded">
+                                <small class="text-muted d-block mb-1">Top Category</small>
+                                <h4 id="intel-top-cat">Plastic</h4>
+                                <p class="extra-small text-muted mb-0">Highest volume</p>
+                            </div>
+                            <div class="behavior-item p-3 glass-box-inner rounded">
+                                <small class="text-muted d-block mb-1">Consistency</small>
+                                <h4 id="intel-streak-val">-- Days</h4>
+                                <p class="extra-small text-muted mb-0">Current Streak</p>
+                            </div>
+                            <div class="behavior-item p-3 glass-box-inner rounded">
+                                <small class="text-muted d-block mb-1">Frequency</small>
+                                <h4 id="intel-frequency">--</h4>
+                                <p class="extra-small text-muted mb-0">Scans per week</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Regional Performance</h4>
+                            <i class="fas fa-map-marked-alt text-teal"></i>
+                        </div>
+                        <div class="comparison-container py-2">
+                            <div class="comparison-row mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="small">Your Percentile</span>
+                                    <span class="small font-weight-bold text-gradient">Top 12%</span>
+                                </div>
+                                <div class="comparison-bar-v2"><div style="width: 88%;"></div></div>
+                            </div>
+                            <div class="comparison-row mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="small">Bengaluru Rank</span>
+                                    <span class="small font-weight-bold text-blue">#1,245 / 45k</span>
+                                </div>
+                                <div class="comparison-bar-v2"><div class="bg-blue" style="width: 75%;"></div></div>
+                            </div>
+                            <div class="comparison-row">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="small">Global Average</span>
+                                    <span class="small font-weight-bold text-muted">650 pts</span>
+                                </div>
+                                <div class="comparison-bar-v2"><div class="bg-gray" style="width: 50%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Trends & Recommendations -->
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 8;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Sustainability Progression Trends</h4>
+                            <i class="fas fa-chart-line text-blue"></i>
+                        </div>
+                        <div style="height: 250px; position: relative;"><canvas id="weeklyTrendsChartV2"></canvas></div>
+                    </div>
+
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 4;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Smart Recommendations</h4>
+                            <i class="fas fa-wand-magic-sparkles text-gold"></i>
+                        </div>
+                        <div id="smart-recommendations-container">
+                            <div class="recommendation-item p-3 glass-box-inner rounded border-left-gold mb-3">
+                                <h5 class="small font-weight-bold mb-1">Focus on Glass</h5>
+                                <p class="extra-small text-muted mb-0">We noticed you haven't recycled glass recently. Glass is 100% recyclable - try to find glass containers today!</p>
+                            </div>
+                            <div class="recommendation-item p-3 glass-box-inner rounded border-left-blue">
+                                <h5 class="small font-weight-bold mb-1">Peak Time Bonus</h5>
+                                <p class="extra-small text-muted mb-0">Recycle between 6 PM - 8 PM to earn 2x bonus points during the 'Sunset Sweep' event!</p>
+                            </div>
+                        </div>
+                        <button class="btn-text btn-xs w-100 mt-2" onclick="runAISimulation()">Refresh Insights <i class="fas fa-sync-alt ml-1"></i></button>
+                    </div>
+
+                    <!-- Row 5: Milestones & Report -->
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <h4 class="mb-4 text-muted uppercase font-weight-bold small">Active Achievement Milestones</h4>
+                        <div class="milestone-track-list">
+                            <div class="milestone-premium-item active">
+                                <div class="m-dot"></div>
+                                <div class="m-content">
+                                    <h5 id="milestone-title-1">Plastic Warrior</h5>
+                                    <p id="milestone-desc-1">Scan 50 plastic bottles</p>
+                                    <div class="m-prog"><div id="milestone-progress-1" style="width: 80%;"></div></div>
+                                </div>
+                            </div>
+                            <div class="milestone-premium-item">
+                                <div class="m-dot"></div>
+                                <div class="m-content">
+                                    <h5>Zero-Waste Week</h5>
+                                    <p>7 days without non-recyclables</p>
+                                    <div class="m-prog"><div style="width: 30%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="intel-card-premium glass-card p-4" style="grid-column: span 6;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="m-0 text-muted uppercase font-weight-bold small">Report Intelligence Engine</h4>
+                            <i class="fas fa-robot text-purple"></i>
+                        </div>
+                        <p class="extra-small text-muted mb-4">AI-generated efficiency reports based on your daily recycling behavior and impact metrics.</p>
+                        <div class="report-generator-actions d-grid gap-2" style="grid-template-columns: 1fr 1fr;">
+                            <button class="btn-premium-outline-icon" onclick="generateReport('daily')"><i class="fas fa-bolt"></i> Daily</button>
+                            <button class="btn-premium-outline-icon" onclick="generateReport('weekly')"><i class="fas fa-calendar-week"></i> Weekly</button>
+                            <button class="btn-premium-outline-icon" onclick="generateReport('monthly')"><i class="fas fa-chart-line"></i> Monthly</button>
+                            <button class="btn-premium-outline-icon" onclick="generateReport('annual')"><i class="fas fa-globe"></i> Annual</button>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- Report Modal (Improved V5.2) -->
+                <div id="report-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10005;">
+                    <div class="glass-card-premium p-0 overflow-hidden" style="max-width: 600px; width: 95%;">
+                        <div class="report-modal-header p-4 d-flex justify-content-between align-items-center border-bottom text-white" style="background: linear-gradient(135deg, var(--primary), var(--purple));">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-invoice-dollar mr-3 fa-lg"></i>
+                                <h3 id="report-title" class="m-0 text-white font-weight-bold">Smart Efficiency Report</h3>
+                            </div>
+                            <button class="btn-text p-0 text-white hover-bump" onclick="closeReport()"><i class="fas fa-times fa-lg"></i></button>
+                        </div>
+                        <div id="report-content" class="report-content-v2 p-5" style="max-height: 60vh; overflow-y: auto;">
+                            <!-- Dynamically generated report -->
+                        </div>
+                        <div class="report-modal-footer p-4 border-top d-flex gap-3 bg-main-alt">
+                            <button class="btn-primary flex-fill rounded-pill py-3" onclick="window.print()"><i class="fas fa-file-pdf mr-2"></i>Export to PDF</button>
+                            <button class="btn-outline-dark flex-fill rounded-pill py-3" onclick="closeReport()">Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-center pb-5">
+                    <button class="btn-primary-premium rounded-pill px-5 shadow-lg-green" onclick="runAISimulation()">
+                        <i class="fas fa-wand-magic-sparkles mr-2"></i> RE-SYNC SMART SENSOR DATA
+                    </button>
+                </div>
+            </div>
+
+            <!-- PROFILE DASHBOARD VIEW (V4.4 -> V5.2 Premium Interactive) -->
+            <div class="view-section fade-in" id="view-profile" style="display: none;">
+                <div class="profile-dashboard-grid-premium">
+                    
+                    <!-- Column 1: Eco Identity Card -->
+                    <div class="glass-card-premium p-0 overflow-hidden identity-card-premium shadow-hover-lift" style="grid-column: span 4;">
+                        <div class="identity-banner bg-gradient-green" style="height: 100px;"></div>
+                        <div class="identity-header-premium text-center" style="margin-top: -50px; padding: 0 24px 30px;">
+                            <div class="profile-avatar-wrapper-premium mb-3 mx-auto">
+                                <img src="https://ui-avatars.com/api/?name=User&background=4caf50&color=fff&rounded=true&size=150" alt="Profile" id="profile-display-avatar" class="avatar-glow-premium">
+                                <div class="tier-indicator-pill" id="profile-tier-badge">Eco Knight</div>
+                                <button class="avatar-edit-btn" onclick="openEditProfileModal()"><i class="fas fa-camera"></i></button>
+                            </div>
+                            <h2 class="font-weight-800 mb-1" id="profile-display-name">Eco Explorer</h2>
+                            <p class="text-muted small d-flex align-items-center justify-content-center"><i class="fas fa-map-marker-alt text-green mr-2"></i> <span id="profile-location">Bangalore, IN</span></p>
+                            
+                            <div class="profile-chips d-flex justify-content-center gap-2 mt-3">
+                                <span class="chip chip-gold" id="profile-rank-chip"><i class="fas fa-crown mr-1"></i> <span id="profile-user-rank">Top 10%</span></span>
+                                <span class="chip chip-purple" id="profile-streak-chip"><i class="fas fa-bolt mr-1"></i> <span id="profile-streak-val">7</span> Day Streak</span>
+                            </div>
+                            <div id="profile-streak-msg" class="extra-small text-purple font-weight-bold mt-2"></div>
+                            <div id="profile-impact-summary" class="extra-small text-success font-weight-bold mt-1"></div>
+                        </div>
+
+                        <div class="identity-stats-list-premium px-4 pb-4">
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-gold-light"><i class="fas fa-award text-gold"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">Member Rank</span>
+                                    <span class="value text-gold" id="profile-level-name">Sustainability Pro</span>
+                                    <small class="extra-small text-muted" id="profile-rank-context">Keep earning to level up!</small>
+                                </div>
+                            </div>
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-blue-light"><i class="fas fa-cloud text-blue"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">CO2 Saved</span>
+                                    <span class="value" id="profile-carbon-total">0 kg</span>
+                                    <small class="extra-small text-muted" id="profile-carbon-equiv">--</small>
+                                </div>
+                            </div>
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-teal-light"><i class="fas fa-droplet text-teal"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">Water Saved</span>
+                                    <span class="value" id="profile-water-total">0 L</span>
+                                    <small class="extra-small text-muted" id="profile-water-equiv">--</small>
+                                </div>
+                            </div>
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-orange-light"><i class="fas fa-bolt text-orange"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">Energy Saved</span>
+                                    <span class="value" id="profile-energy-total">0 kWh</span>
+                                    <small class="extra-small text-muted" id="profile-energy-equiv">--</small>
+                                </div>
+                            </div>
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-green-light"><i class="fas fa-tree text-green"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">Trees Equivalent</span>
+                                    <span class="value" id="profile-trees-total">0</span>
+                                    <small class="extra-small text-muted" id="profile-trees-equiv">--</small>
+                                </div>
+                            </div>
+                            <div class="id-stat-premium-item">
+                                <div class="stat-icon-mini bg-purple-light"><i class="fas fa-coins text-purple"></i></div>
+                                <div class="stat-info">
+                                    <span class="label">Eco Wallet</span>
+                                    <span class="value" id="profile-points">0 pts</span>
+                                    <small class="extra-small text-muted">Use points for rewards!</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="level-progress-block-premium p-4 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="extra-small font-weight-bold uppercase">Level Progress</span>
+                                <span class="extra-small text-muted" id="profile-next-level-points">550 XP to Guru</span>
+                            </div>
+                            <div class="comparison-bar-v2 shadow-sm"><div id="profile-level-progress-fill" style="width: 70%;"></div></div>
+                            <div class="milestone-markers d-flex justify-content-between mt-1">
+                                <span class="marker active"></span>
+                                <span class="marker active"></span>
+                                <span class="marker"></span>
+                                <span class="marker"></span>
+                            </div>
+                        </div>
+
+                        <div class="behavior-insights-block p-4 border-top">
+                            <span class="extra-small font-weight-bold uppercase d-block mb-3">Behavior Insights</span>
+                            <div id="profile-behavior-insights">
+                                <p class="extra-small text-muted mb-2" id="profile-insight-1"><i class="fas fa-clock mr-2"></i> Analyzing habits...</p>
+                                <p class="extra-small text-muted mb-0" id="profile-insight-2"><i class="fas fa-tags mr-2"></i> Processing data...</p>
+                            </div>
+                            <div class="mt-3 pt-3 border-top">
+                                <p class="extra-small text-muted mb-0" id="profile-last-activity"><i class="fas fa-history mr-2"></i> Last active: --</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Achievement Showcase -->
+                    <div class="glass-card-premium p-4 achievement-showcase shadow-glow-gold" style="grid-column: span 5;">
+                        <div class="d-flex justify-content-between align-items-center mb-5">
+                            <h4 class="m-0 font-weight-700"><i class="fas fa-trophy text-gold mr-3"></i> Hall of Achievements</h4>
+                            <span class="badge-premium-gold" id="badge-count-display">8 / 24 Unlocked</span>
+                        </div>
+                        
+                        <div class="badge-grid-premium" id="profile-badges-grid">
+                            <!-- JS populated -->
+                            <div class="badge-item-premium hover-scale" onclick="showBadgeDetail('Starter')">
+                                <img src="https://cdn-icons-png.flaticon.com/512/10044/10044893.png" class="badge-img">
+                                <span class="badge-name">First Scan</span>
+                            </div>
+                            <div class="badge-item-premium hover-scale" onclick="showBadgeDetail('Carbon')">
+                                <img src="https://cdn-icons-png.flaticon.com/512/4133/4133599.png" class="badge-img">
+                                <span class="badge-name">CO2 Hero</span>
+                            </div>
+                            <div class="badge-item-premium hover-scale locked">
+                                <div class="lock-overlay"><i class="fas fa-lock"></i></div>
+                                <img src="https://cdn-icons-png.flaticon.com/512/8146/8146740.png" class="badge-img grayscale">
+                                <span class="badge-name">Bin Master</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-4 text-center">
+                            <p class="extra-small text-muted" id="profile-achievement-hint">You’re making a positive environmental impact 🌱</p>
+                            <div id="profile-achievement-milestones" class="extra-small font-weight-bold text-gold mt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Impact Feed & Quick Actions -->
+                    <div class="glass-card-premium p-4 impact-feed-card shadow-sm" style="grid-column: span 3;">
+                        <h4 class="mb-4 font-weight-700"><i class="fas fa-bolt text-purple mr-2"></i> Live Impact Feed</h4>
+                        <div class="impact-timeline-premium" id="profile-pictorial-timeline">
+                             <!-- Item 1 -->
+                             <div class="timeline-premium-item">
+                                 <div class="tp-icon bg-green-light"><i class="fas fa-check"></i></div>
+                                 <div class="tp-content">
+                                     <h6>Plastics Recycled</h6>
+                                     <p>+15 pts • 2h ago</p>
+                                 </div>
+                             </div>
+                             <!-- Item 2 -->
+                             <div class="timeline-premium-item">
+                                 <div class="tp-icon bg-blue-light"><i class="fas fa-shopping-cart"></i></div>
+                                 <div class="tp-content">
+                                     <h6>Redeemed Metro Card</h6>
+                                     <p>-500 pts • Yesterday</p>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <div class="profile-action-stack mt-5 d-grid gap-3">
+                            <button class="btn-premium-sidebar" onclick="switchView('history')">
+                                <i class="fas fa-history"></i> Full History
+                            </button>
+                            <button class="btn-premium-sidebar" onclick="switchView('intelligence')">
+                                <i class="fas fa-microchip"></i> AI Insights
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- MODALS FOR COMMUNITY HUB (New V5.2) -->
+            <div id="purity-map-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 100006;">
+                <div class="glass-card-premium p-0 overflow-hidden" style="max-width: 900px; width: 95%;">
+                    <div class="modal-header-premium p-4 d-flex justify-content-between align-items-center bg-teal text-white">
+                        <h3 class="m-0 text-white"><i class="fas fa-map-marked-alt mr-2"></i> Regional Purity Intelligence Map</h3>
+                        <button class="btn-text p-0 text-white" onclick="closeCommModal('purity-map-modal')"><i class="fas fa-times fa-lg"></i></button>
+                    </div>
+                    <div class="p-0 d-flex flex-wrap" style="min-height: 500px; background: #1a1a1a; position: relative;">
+                        <!-- Left Panel: Legend & Stats -->
+                        <div class="map-sidebar p-4 border-right" style="width: 250px; background: rgba(0,0,0,0.2);">
+                            <h5 class="text-white mb-4">Block Leaderboard</h5>
+                            <div class="block-stat-item mb-3 p-2 rounded glass-box-inner border-green">
+                                <div class="d-flex justify-content-between"><strong>Block A</strong> <span class="text-green">96%</span></div>
+                                <div class="extra-small text-muted">Status: Optimal</div>
+                            </div>
+                            <div class="block-stat-item mb-3 p-2 rounded glass-box-inner border-yellow">
+                                <div class="d-flex justify-content-between"><strong>Block B</strong> <span class="text-yellow">78%</span></div>
+                                <div class="extra-small text-muted">Status: Needs Effort</div>
+                            </div>
+                            <div class="block-stat-item mb-4 p-2 rounded glass-box-inner border-red">
+                                <div class="d-flex justify-content-between"><strong>Block C</strong> <span class="text-red">64%</span></div>
+                                <div class="extra-small text-muted">Status: Critical Alert</div>
+                            </div>
+                            <hr class="border-dark">
+                            <h6 class="text-muted extra-small uppercase mb-2">IoT Sensor Health</h6>
+                            <div class="d-flex align-items-center gap-2 extra-small text-muted">
+                                <span class="marker active"></span> 124 Sensors Online
+                            </div>
+                        </div>
+                        <!-- Right Panel: Map Mockup -->
+                        <div class="flex-fill" style="position: relative; overflow: hidden;">
+                            <div class="map-mockup-bg" style="width: 100%; height: 100%; background: url('https://img.freepik.com/free-vector/city-map-navigation-concept-gps-navigator-city-streets_1017-31627.jpg') no-repeat center center; background-size: cover; opacity: 0.5;"></div>
+                            <!-- Hotspots -->
+                            <div class="map-hotspot green" style="top: 25%; left: 40%;">
+                                <div class="hotspot-ping"></div>
+                                <div class="hotspot-label">A-Region Hub (96%)</div>
+                            </div>
+                            <div class="map-hotspot red" style="top: 60%; left: 75%;">
+                                <div class="hotspot-ping"></div>
+                                <div class="hotspot-label">C-Block Contamination Alert!</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-dark text-center border-top">
+                        <p class="small text-muted mb-0">Live data refreshed every 15 minutes from municipal Smart Bins. Reach 90% community purity for a <span class="text-gold font-weight-bold">Shared Sustainability Reward</span>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="waste-hacks-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 100006;">
+                <div class="glass-card-premium p-4" style="max-width: 600px; width: 90%;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="m-0"><i class="fas fa-lightbulb text-yellow mr-2"></i> Detailed Waste-Reduction Hacks</h3>
+                        <button class="btn-text p-0" onclick="closeCommModal('waste-hacks-modal')"><i class="fas fa-times fa-lg"></i></button>
+                    </div>
+                    <div class="hacks-scrollable-container px-2" style="max-height: 60vh; overflow-y: auto;">
+                        <div class="hack-item-premium mb-4 p-4 rounded glass-box-inner border-left-blue">
+                            <h5 class="text-blue font-weight-bold mb-2">1. The "Dry-Rinse" Protocol</h5>
+                            <p class="small text-muted">Briefly rinse food containers. Even 5% food contamination can spoil an entire batch of recycled paper. For peanut butter jars, use a scraper - water alone isn't enough!</p>
+                        </div>
+                        <div class="hack-item-premium mb-4 p-4 rounded glass-box-inner border-left-green">
+                            <h5 class="text-green font-weight-bold mb-2">2. Composting Optimization</h5>
+                            <p class="small text-muted">Keep eggshells and banana peels out of the Smart Bin. These belong in the Organic Bin for composting. Removing organic waste from plastic streams increases purity by up to 25%.</p>
+                        </div>
+                        <div class="hack-item-premium mb-4 p-4 rounded glass-box-inner border-left-orange">
+                            <h5 class="text-orange font-weight-bold mb-2">3. Advanced Unboxing</h5>
+                            <p class="small text-muted">Remove all adhesive tape and plastic shipping labels from cardboard. These adhesives gum up recycling machinery. Flattening boxes saves 70% space for others.</p>
+                        </div>
+                        <div class="hack-item-premium mb-4 p-4 rounded glass-box-inner border-left-teal">
+                            <h5 class="text-teal font-weight-bold mb-2">4. Milk & Juice Cartons</h5>
+                            <p class="small text-muted">Do not flatten cartons too much; some sorting machines mistake them for paper. Simply empty them, rinse, and place in the multi-material bin.</p>
+                        </div>
+                        <div class="hack-item-premium mb-4 p-4 rounded glass-box-inner border-left-purple">
+                            <h5 class="text-purple font-weight-bold mb-2">5. The Cap Rule</h5>
+                            <p class="small text-muted">Screw plastic caps back onto their bottles. Small, loose caps often fall through sorting machines and end up in the ocean. Attached caps get processed with the bottle.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CRUSH-IT GUIDE MODAL (New V5.3) -->
+            <div id="crush-guide-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 100007;">
+                <div class="glass-card-premium p-0 overflow-hidden" style="max-width: 550px; width: 95%;">
+                    <div class="modal-header-premium p-4 d-flex justify-content-between align-items-center bg-gold text-dark">
+                        <h3 class="m-0 font-weight-bold"><i class="fas fa-compress-arrows-alt mr-2"></i> The "Crush-it" Master Guide</h3>
+                        <button class="btn-text p-0 text-dark" onclick="closeCommModal('crush-guide-modal')"><i class="fas fa-times fa-lg"></i></button>
+                    </div>
+                    <div class="p-5 dashboard-dark">
+                         <div class="compaction-step mb-4 d-flex align-items-center gap-4">
+                             <div class="step-num-premium">01</div>
+                             <div>
+                                 <h5 class="mb-1 text-white">Cardboard Flattening</h5>
+                                 <p class="extra-small text-muted">Slice the tape, fold the flaps, and bridge the gap. Flat cardboard is 4x as efficient for the compactor.</p>
+                             </div>
+                         </div>
+                         <div class="compaction-step mb-4 d-flex align-items-center gap-4">
+                             <div class="step-num-premium">02</div>
+                             <div>
+                                 <h5 class="mb-1 text-white">The "Can-Squeeze"</h5>
+                                 <p class="extra-small text-muted">Crush aluminum cans vertically if possible. Modern Smart Bins can detect compacted metal more easily for point calculation.</p>
+                             </div>
+                         </div>
+                         <div class="compaction-step d-flex align-items-center gap-4">
+                             <div class="step-num-premium">03</div>
+                             <div>
+                                 <h5 class="mb-1 text-white">Plastic Compression</h5>
+                                 <p class="extra-small text-muted">Squeeze the air out of plastic bottles before recapping. "Air" is the enemy of shared bin space!</p>
+                             </div>
+                         </div>
+                    </div>
+                    <div class="p-4 bg-gold-light-transparent text-center border-top">
+                        <p class="extra-small text-dark font-weight-bold mb-0">PRO TIP: High weight-to-volume ratio yields +15% bonus bonus points!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="badge-detail-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10007;">
+                <div class="glass-card-premium p-5 text-center" style="max-width: 400px; width: 90%;">
+                    <button class="btn-text float-right p-0" onclick="closeCommModal('badge-detail-modal')"><i class="fas fa-times"></i></button>
+                    <div class="badge-detail-img-container mb-4">
+                        <img id="modal-badge-img" src="" style="width: 120px; filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));">
+                    </div>
+                    <h2 id="modal-badge-name" class="text-gradient">Badge Name</h2>
+                    <p id="modal-badge-desc" class="text-muted mb-4">You earned this for being awesome at recycling!</p>
+                    <div class="badge-meta-stats p-3 bg-main-alt rounded mb-4">
+                        <div class="d-flex justify-content-between">
+                            <span class="small font-weight-bold">Rarity</span>
+                            <span class="small text-gold" id="modal-badge-rarity">Rare</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary-premium rounded-pill w-100" onclick="closeCommModal('badge-detail-modal')">Awesome!</button>
+                </div>
+            </div>
+
+            <!-- ==============================================
+                 7. FOOTER
+                 ============================================== -->
+            <footer class="dashboard-footer mt-5" style="border-radius: 12px; margin-bottom: 20px;">
+                <p>&copy; 2025 Smart Dust Bin. All rights reserved.</p>
+                <p>Developed by <span class="text-gradient font-weight-bold">Team TITANS</span>.</p>
+            </footer>
+
+        </div> <!-- End Content Wrapper -->
+
+    </main>
+
+    <!-- RATING MODAL (Added for V3.5) -->
+    <div id="rating-modal" class="sidebar-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10001;">
+        <div class="glass-card text-center p-5 fade-in" style="max-width: 400px; width: 90%;">
+            <div class="mb-3"><i class="fas fa-star text-gold" style="font-size: 3rem;"></i></div>
+            <h2 class="mb-2">Rate your Experience!</h2>
+            <p class="text-muted mb-4">How was the condition of the bin at <span id="rating-bin-name" class="font-weight-bold">this location</span>?</p>
+            
+            <div class="star-rating mb-4" style="font-size: 2.5rem; display: flex; justify-content: center; gap: 10px; cursor: pointer;">
+                <i class="far fa-star star-btn" data-value="1"></i>
+                <i class="far fa-star star-btn" data-value="2"></i>
+                <i class="far fa-star star-btn" data-value="3"></i>
+                <i class="far fa-star star-btn" data-value="4"></i>
+                <i class="far fa-star star-btn" data-value="5"></i>
+            </div>
+            
+            <button class="btn-primary rounded-pill w-100" id="submit-rating-btn" disabled>Submit Rating</button>
+            <button class="btn-text mt-3" id="skip-rating-btn">Skip</button>
+        </div>
+    </div>
+
+    <!-- EDIT PROFILE MODAL (New V4.2) -->
+    <div id="edit-profile-modal" class="sidebar-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10002;">
+        <div class="glass-card p-5 fade-in" style="max-width: 450px; width: 90%;">
+            <h2 class="mb-3 text-gradient">Edit Profile</h2>
+            <div class="input-group mb-3">
+                <i class="fas fa-user-circle"></i>
+                <input type="text" id="edit-username" placeholder="Display Name">
+            </div>
+            <div class="input-group mb-4">
+                <i class="fas fa-map-marker-alt"></i>
+                <input type="text" id="edit-location" placeholder="Eco Hub Location" value="Eco Hub">
+            </div>
+            <div class="d-flex gap-3">
+                <button class="btn-primary rounded-pill w-100" id="save-profile-btn">Save Changes</button>
+                <button class="btn-text w-100" onclick="closeEditProfileModal()">Cancel</button>
+            </div>
+            <div id="edit-profile-msg" class="mt-3 text-center small"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="dashboard-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuddhi | Smart Bin Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="overlay"></div>
+    </div>
+    
+    <div class="lang-selector-wrapper" style="position: fixed; top: 20px; right: 20px; z-index: 1000; background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px);">
+        <i class="fas fa-globe" style="color: var(--accent); margin-right: 5px;"></i>
+        <select id="language-selector" onchange="setLanguage(this.value)" style="background: transparent; border: none; color: white; outline: none; cursor: pointer; font-family: 'Outfit', sans-serif;">
+            <option value="en" style="color: black;">English</option>
+            <option value="hi" style="color: black;">हिंदी (Hindi)</option>
+            <option value="te" style="color: black;">తెలుగు (Telugu)</option>
+        </select>
+    </div>
+    
+    <div class="container" id="container">
+        <!-- Sign Up Container -->
+        <div class="form-container sign-up-container">
+            <form id="reg-form">
+                <h1 id="create-account-greeting" data-i18n="signup_title">Create Account</h1>
+                <p class="welcome-note greeting-animation" data-i18n="signup_subtitle">Join the green revolution and earn Shuddhi!</p>
+                <div class="social-container">
+                    <a href="#" class="social"><i class="fab fa-google"></i></a>
+                    <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
+                </div>
+                <span data-i18n="signup_or">or use your email for registration</span>
+                
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="reg-username" placeholder="Username" data-i18n="signup_username" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="reg-email" placeholder="Email" data-i18n="signup_email" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="reg-password" placeholder="Password" data-i18n="signup_password" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-user-friends"></i>
+                    <input type="text" id="reg-referral" placeholder="Referral Code (Optional)" data-i18n="signup_referral" />
+                </div>
+                
+                <!-- Registration OTP Section (Hidden Initially) -->
+                <div class="otp-section" id="reg-otp-section" style="display: none; width: 100%;">
+                    <p style="font-size: 0.8rem; margin: 10px 0; color: var(--accent);">Check your email for the OTP!</p>
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="text" id="reg-otp-input" placeholder="Enter Registration OTP" />
+                    </div>
+                    <button type="button" class="primary-btn" id="verify-reg-btn" style="width: 100%; margin-top: 10px;">Verify & Complete</button>
+                    <button type="button" class="ghost-btn" id="cancel-reg-btn" style="width: 100%; margin-top: 10px; border-color: var(--text-muted); color: var(--text-muted);">Back</button>
+                </div>
+
+                <button type="submit" class="primary-btn pulse-animation" id="reg-submit-btn" data-i18n="signup_btn">Sign Up</button>
+                <div id="reg-message" style="margin-top: 10px; font-size: 0.85rem;"></div>
+                
+                <div class="mobile-toggle">
+                    <span data-i18n="signup_already">Already have an account?</span> <a href="#" id="mobile-to-login" data-i18n="login_btn">Sign In</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sign In Container -->
+        <div class="form-container sign-in-container">
+            <form id="login-form">
+                <div class="brand-logo">
+                    <i class="fas fa-leaf logo-icon"></i> Shuddhi
+                </div>
+                <h1 class="greeting-animation" id="dynamic-greeting" data-i18n="login_welcome">Welcome Back!</h1>
+                <p class="welcome-note" data-i18n="login_subtitle">Log in to track your smart bin contributions.</p>
+                
+                <div class="social-container">
+                    <a href="#" class="social"><i class="fab fa-google"></i></a>
+                    <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
+                </div>
+                <span data-i18n="login_or">or use your account</span>
+                
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="login-username" placeholder="Username" data-i18n="login_username" />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" data-i18n="login_password" />
+                </div>
+                
+                <!-- Login OTP Section (Hidden Initially) -->
+                <div class="otp-section" id="login-otp-section" style="display: none; width: 100%;">
+                    <p style="font-size: 0.8rem; margin: 10px 0; color: var(--accent);">Check your email for the Login OTP!</p>
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="text" id="login-otp-input" placeholder="Enter Login OTP" />
+                    </div>
+                    <button type="button" class="primary-btn" id="verify-login-btn" style="width: 100%; margin-top: 10px;">Verify & Login</button>
+                    <button type="button" class="ghost-btn" id="cancel-login-btn" style="width: 100%; margin-top: 10px; border-color: var(--text-muted); color: var(--text-muted);">Cancel</button>
+                </div>
+
+                <!-- Admin Login Section (Hidden Initially) -->
+                <div class="otp-section" id="admin-login-section" style="display: none; width: 100%;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 10px; color: var(--accent);">Admin Portal</h2>
+                    <p style="font-size: 0.8rem; margin-bottom: 15px; color: var(--text-muted);">Restricted access (admin@shuddhi.com).</p>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="admin-email" placeholder="Admin Email" />
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="admin-password" placeholder="Admin Password" />
+                    </div>
+                    <button type="button" class="primary-btn pulse-animation" id="admin-submit-btn" style="width: 100%; margin-top: 10px;">Access Dashboard</button>
+                    <button type="button" class="ghost-btn" id="cancel-admin-btn" style="width: 100%; margin-top: 10px; border-color: var(--text-muted); color: var(--text-muted);">Back to User Login</button>
+                </div>
+
+                <!-- Forgot Password Section (Hidden Initially) -->
+                <div class="otp-section" id="forgot-pass-section" style="display: none; width: 100%;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 10px; color: var(--accent);">Reset Password</h2>
+                    <p style="font-size: 0.8rem; margin-bottom: 15px; color: var(--text-muted);">Enter your email to receive an OTP.</p>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="forgot-email" placeholder="Email Address" />
+                    </div>
+                    <button type="button" class="primary-btn pulse-animation" id="forgot-submit-btn" style="width: 100%; margin-top: 10px;">Send OTP</button>
+                    <button type="button" class="ghost-btn" id="cancel-forgot-btn" style="width: 100%; margin-top: 10px; border-color: var(--text-muted); color: var(--text-muted);">Back to Login</button>
+                </div>
+
+                <!-- Reset Password OTP Section (Hidden Initially) -->
+                <div class="otp-section" id="reset-pass-section" style="display: none; width: 100%;">
+                    <p style="font-size: 0.8rem; margin: 10px 0; color: var(--accent);">Check your email for the OTP!</p>
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="text" id="reset-otp-input" placeholder="Enter Reset OTP" />
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="reset-new-password" placeholder="New Password" />
+                    </div>
+                    <button type="button" class="primary-btn" id="verify-reset-btn" style="width: 100%; margin-top: 10px;">Reset Password</button>
+                    <button type="button" class="ghost-btn" id="cancel-reset-btn" style="width: 100%; margin-top: 10px; border-color: var(--text-muted); color: var(--text-muted);">Cancel</button>
+                </div>
+
+                <div id="login-links-container" style="display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 15px;">
+                    <a href="#" class="forgot-pass" id="admin-portal-link" style="color: var(--accent); margin: 0;">Admin Portal</a>
+                    <a href="#" class="forgot-pass" id="forgot-pass-link" style="margin: 0;" data-i18n="login_forgot">Forgot your password?</a>
+                </div>
+                <button type="submit" class="primary-btn" id="login-submit-btn" data-i18n="login_btn">Sign In</button>
+                <div id="login-message" style="margin-top: 10px; font-size: 0.85rem;"></div>
+                
+                <div class="mobile-toggle">
+                    <span data-i18n="login_new">New here?</span> <a href="#" id="mobile-to-signup" data-i18n="login_create">Create Account</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Overlay Container for Sliding Panel -->
+        <div class="overlay-container">
+            <div class="sliding-overlay">
+                <!-- Left Overlay Panel (Visible when Sign In is active, but positioned left) -->
+                <div class="overlay-panel overlay-left">
+                    <i class="fas fa-recycle overlay-icon"></i>
+                    <h2>Welcome Back, Eco-Warrior!</h2>
+                    <p>To keep connected with your smart bin stats, please login with your personal info</p>
+                    <button class="ghost-btn" id="signIn">Sign In</button>
+                </div>
+                <!-- Right Overlay Panel (Visible when Sign In is active, positioned right) -->
+                <div class="overlay-panel overlay-right">
+                    <i class="fas fa-globe-americas overlay-icon"></i>
+                    <h2>Hello, Friend!</h2>
+                    <p>Start your journey into a cleaner world. Enter your details to track your Shuddhi and smart bin usage.</p>
+                    <button class="ghost-btn" id="signUp">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Leaves Animation Elements -->
+    <div class="leaves-container" id="leaves-container"></div>
+
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
